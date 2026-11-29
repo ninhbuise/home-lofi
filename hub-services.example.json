@@ -1,0 +1,8 @@
+[
+  { "id": "dapan", "name": "Dapan", "unit": "dapan.service", "scope": "user", "icon": "fa-brands fa-discord" },
+  { "id": "dapan-tts", "name": "Dapan TTS", "unit": "dapan-tts.service", "scope": "user", "icon": "fa-solid fa-microphone" },
+  { "id": "home-lofi", "name": "Home Lofi", "unit": "home-lofi.service", "scope": "user", "icon": "fa-solid fa-house" },
+  { "id": "homepage", "name": "Homepage", "unit": "homepage.service", "scope": "user", "icon": "fa-solid fa-globe" },
+  { "id": "cloudflared", "name": "Cloudflare Tunnel", "unit": "cloudflared.service", "scope": "user", "icon": "fa-brands fa-cloudflare" },
+  { "id": "actions-runner", "name": "Actions runner", "unit": "actions-runner.service", "scope": "user", "icon": "fa-brands fa-github" }
+]

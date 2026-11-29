@@ -2347,6 +2347,10 @@ function Hub({ status, priv, privFailed, owner }) {
         <div className="z-10 grow min-w-0">
           <h2 className="text-xl font-medium text-white flex items-center gap-3">
             <i className="fa-solid fa-network-wired text-lofi-primary" aria-hidden="true" /> Home Services Hub
+            {/* the owner's Hub: health + service logs, behind Cloudflare Access (app/hub) */}
+            <a href="/hub" className="ml-auto text-xs font-mono text-lofi-muted hover:text-lofi-primary transition-colors" title="Server Hub: health and logs (sign in)" aria-label="Open the Server Hub">
+              <i className="fa-solid fa-terminal" aria-hidden="true" />
+            </a>
           </h2>
           <div className="mt-1 flex items-center justify-between gap-2">
             <p className="text-xs @lg:text-sm text-lofi-muted font-mono truncate">Self-hosted</p>

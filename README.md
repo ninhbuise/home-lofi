@@ -789,6 +789,43 @@ location /api/tavarian/events {
 }
 ```
 
+### Server Hub (owner only, Cloudflare Access)
+
+`/hub` (the ⌨ icon on the Home Services Hub card): the server's health (CPU, memory, disk, temperature, GPU, uptime),
+each service's systemd status, and a live log tab per service. Read-only: it never starts, stops or changes anything.
+
+**Who gets in.** Cloudflare Access, not this app, does the login. A request on a protected path reaches the tunnel only
+after Cloudflare's login (an emailed code, GitHub...), carrying a signed `Cf-Access-Jwt-Assertion` header. The app checks
+that token again (`lib/access.js`: Cloudflare's keys, this application's AUD tag, expiry), so anything that skips
+Cloudflare, like another process on this machine calling `127.0.0.1:3000`, gets a 404. Your Linux / SSH password is never
+involved.
+
+Set it up once:
+
+1. Cloudflare dashboard → **Zero Trust** → Access → Applications → **Add an application** → Self-hosted.
+2. Domain: your site's hostname, with **two paths**: `hub` and `api/hub` (add `api/private` too to light up the home
+   page's private Server card when you're signed in).
+3. Policy: Allow, Include → Emails → your email. Login method: One-time PIN (or GitHub).
+4. Copy the application's **Application Audience (AUD) Tag**, and your team domain (Zero Trust → Settings → Custom pages:
+   `<team>.cloudflareaccess.com`), into `.env`:
+   ```
+   CF_ACCESS_TEAM=<team>.cloudflareaccess.com
+   CF_ACCESS_AUD=<the AUD tag>
+   HUB_EMAILS=you@example.com   # optional: only these, on top of the policy
+   ```
+5. Restart the app.
+
+**Which logs.** `hub-services.json` next to the app (or `HUB_SERVICES_FILE`); copy `hub-services.example.json` to start:
+
+```json
+[{ "id": "dapan", "name": "Dapan", "unit": "dapan.service", "scope": "user", "icon": "fa-brands fa-discord" }]
+```
+
+`scope` is `user` (`systemctl --user`, the default) or `system`. The Hub reads the file again whenever it changes, so a new
+tab needs no restart. Only units listed there can be shown. The status and logs come from `systemctl` and `journalctl` on
+the machine the app runs on, so this needs the app running on the host (the systemd service), not in Docker. System
+units' logs need the app's user in the `adm` or `systemd-journal` group.
+
 ## Deploy (Docker)
 
 ```sh
