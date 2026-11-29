@@ -596,7 +596,7 @@ export function JadeSheet({ dlg, onTalk }) {
           {loaded && msgs.length === 0 && (
             <li className="jd-empty">
               <span className="jd-hello" aria-hidden="true"><AudioLines size={26} strokeWidth={1.7} /></span>
-              <p className="jd-hello-t">Chào Linh, Jade đây</p>
+              <p className="jd-hello-t">Chào bạn, Jade đây</p>
               <p className="jd-hello-s">Nhắn tin, hoặc giữ <Mic size={13} aria-label="nút micro" /> để nói<span className="jd-kbd"> (hay giữ phím Space)</span></p>
               <div className="jd-suggest">
                 {SUGGEST.map((q) => (

@@ -206,7 +206,7 @@ export function useSounds(mix, { music = false } = {}) {
     if (media.claim && mediaSessionOwner() !== 'sounds') claimMediaSession('sounds', { play, pause: stop, stop })
     if (mediaSessionOwner() !== 'sounds') return
     if (media.claim && typeof MediaMetadata !== 'undefined') {
-      ms.metadata = new MediaMetadata({ title: 'Sounds', artist: label || 'Ambient sounds', album: 'Sounds · wliafdew.dev', artwork: [{ src: soundsCover(), sizes: '256x256', type: 'image/png' }] })
+      ms.metadata = new MediaMetadata({ title: 'Sounds', artist: label || 'Ambient sounds', album: 'Sounds', artwork: [{ src: soundsCover(), sizes: '256x256', type: 'image/png' }] })
       try {
         ms.setPositionState?.() // no progress bar: a loop has no end (and the Player may have left one)
       } catch {}

@@ -3,7 +3,7 @@
 // site added to the Home Screen opens as a web app.
 export default function manifest() {
   return {
-    name: 'Linh Homelab',
+    name: 'Homelab',
     short_name: 'Home',
     description: 'A lofi home page.',
     start_url: '/',
