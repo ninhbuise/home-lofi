@@ -815,7 +815,7 @@ Set it up once:
    ```
 5. Restart the app.
 
-**Which logs.** `hub-services.json` next to the app (or `HUB_SERVICES_FILE`); copy `hub-services.example.json` to start:
+**Which logs.** `hub-services.json` in the project folder (also found from the standalone server in `.next/standalone`), or the path in `HUB_SERVICES_FILE`; copy `hub-services.example.json` to start:
 
 ```json
 [{ "id": "dapan", "name": "Dapan", "unit": "dapan.service", "scope": "user", "icon": "fa-brands fa-discord" }]
