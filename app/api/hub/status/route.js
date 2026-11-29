@@ -1,6 +1,7 @@
 import { accessUser } from '../../../../lib/access'
 import { gpuStats, hubServices, unitStatus } from '../../../../lib/hub'
 import { hostStats } from '../../../../lib/host'
+import { adguardOn } from '../../../../lib/adguard'
 
 const HEADERS = { 'cache-control': 'no-store, private' }
 
@@ -13,5 +14,5 @@ export async function GET(request) {
   const list = await hubServices()
   const [host, gpu, states] = await Promise.all([hostStats(), gpuStats(), Promise.all(list.map(unitStatus))])
   const services = list.map(({ scope, ...s }, i) => ({ ...s, scope, ...states[i] }))
-  return Response.json({ user, name: process.env.SERVER_NAME || 'Server', host, gpu, services }, { headers: HEADERS })
+  return Response.json({ user, name: process.env.SERVER_NAME || 'Server', host, gpu, services, adguard: adguardOn() }, { headers: HEADERS })
 }

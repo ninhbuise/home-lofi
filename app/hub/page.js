@@ -5,6 +5,7 @@
 // while the tab is visible. A 404 from either = not signed in through Cloudflare Access (or Access isn't set up).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { safeBack } from '../../lib/data'
+import AdGuard from './adguard'
 
 const STATUS_MS = 5000
 const LOGS_MS = 2000
@@ -92,16 +93,18 @@ export default function Hub() {
   if (st === undefined) return <Shell><p className="text-lofi-muted font-mono text-sm animate-pulse">Loading the Hub…</p></Shell>
   if (st === null) return <Locked />
 
-  const svc = st.services.find((s) => s.id === tab)
+  const adguard = st.adguard && tab === 'adguard'
+  const svc = adguard ? null : st.services.find((s) => s.id === tab)
   return (
     <Shell user={st.user} name={st.name}>
       <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Hub sections">
-        <TabButton on={!svc} onClick={() => go('overview')} icon="fa-solid fa-gauge-high" label="Overview" />
+        <TabButton on={!svc && !adguard} onClick={() => go('overview')} icon="fa-solid fa-gauge-high" label="Overview" />
+        {st.adguard && <TabButton on={adguard} onClick={() => go('adguard')} icon="fa-solid fa-shield-halved" label="AdGuard" />}
         {st.services.map((s) => (
           <TabButton key={s.id} on={svc?.id === s.id} onClick={() => go(s.id)} icon={s.icon} label={s.name} dot={stateOf(s.state)[0]} />
         ))}
       </nav>
-      {svc ? <Logs key={svc.id} svc={svc} /> : <Overview st={st} onLogs={go} />}
+      {adguard ? <AdGuard /> : svc ? <Logs key={svc.id} svc={svc} /> : <Overview st={st} onLogs={go} />}
     </Shell>
   )
 }
