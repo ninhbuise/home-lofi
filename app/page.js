@@ -631,7 +631,7 @@ export default function Home() {
   return (
     <Prefs value={{ ...set, reduced }}>
     <SteamData value={steam}>
-      {/* The pixel Đà Lạt (app/pixel-scene.js): shows while a video scene loads, and whenever there isn't one. It follows
+      {/* The pixel Lâm Viên Square, Đà Lạt (app/pixel-scene.js): shows while a video scene loads, and whenever there isn't one. It follows
           the Weather card: the city's sunrise / sunset and the scene weather (Live = the real weather) */}
       <PixelScene phase={now ? phaseOf(now.getTime(), wx?.sunrise, wx?.sunset, wx?.isDay) : 'night'} mode={wantMode && wantMode !== 'signature' ? wantMode : 'clear'} reduced={reduced} />
       {/* Full-screen animated scene (decorative) */}
