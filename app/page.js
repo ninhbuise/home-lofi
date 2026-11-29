@@ -2,7 +2,9 @@
 
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { DAY_SCENES, DEFAULT_LOC, SCENES, SCENES_URL, SERVICES, signInUrl } from '../lib/data'
+import PixelScene from './pixel-scene'
+import { phaseOf } from '../lib/pixel-scene'
+import { DAY_SCENES, DEFAULT_LOC, DEFAULT_SCENE, SCENES, SCENES_URL, SERVICES, signInUrl } from '../lib/data'
 import { STATIONS, stationById } from '../lib/stations'
 import { privateAnswer, retryIn } from '../lib/private-poll'
 import { RadioPanel, StationList, coverOf, useMounted, useRadio, useRadioInfo } from './radio'
@@ -165,7 +167,7 @@ export default function Home() {
       } catch {}
       setSettings(parseSettings(raw))
     }
-    if (keys.includes('scene') && set.onLoad === 'keep') setScene(load('scene', 'london'))
+    if (keys.includes('scene') && set.onLoad === 'keep') setScene(load('scene', DEFAULT_SCENE))
     if (keys.includes('location')) setCloudLoc(load('location', null))
   }, syncHold, soundsOn, (kind) => (kind !== 'habits' && kind !== 'pins' && kind !== 'reminders' && kind !== 'focus' && kind !== 'news' && kind !== 'github' && notifyLive.current(kind), kind !== 'notify' && habitsLive.current(kind), pinsLive.current(kind), kind !== 'notify' && remindersLive.current(kind), focusLive.current(kind), newsLive.current(kind), ghLive.current(kind)), (ev) => remote.current(ev))
   const music = useRef(null) // Music's { toggle, pause }, so the ambient bar can drive the same player
@@ -193,9 +195,9 @@ export default function Home() {
     } catch {}
     const st = parseSettings(raw)
     setSettings(st)
-    const s = load('scene', 'london')
+    const s = load('scene', DEFAULT_SCENE)
     // On load: Random picks a new scene each visit without overwriting the saved one
-    setScene(st.onLoad === 'random' ? randomScene(s) : SCENES.includes(s) ? s : 'london')
+    setScene(st.onLoad === 'random' ? randomScene(s) : SCENES.includes(s) ? s : DEFAULT_SCENE)
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const onMq = () => setSysReduced(mq.matches)
     onMq()
@@ -629,8 +631,9 @@ export default function Home() {
   return (
     <Prefs value={{ ...set, reduced }}>
     <SteamData value={steam}>
-      {/* Night sky: shows while the scene loads, and stays as the fallback if it can't load */}
-      <NightSky />
+      {/* The pixel Lâm Viên Square, Đà Lạt (app/pixel-scene.js): shows while a video scene loads, and whenever there isn't one. It follows
+          the Weather card: the city's sunrise / sunset and the scene weather (Live = the real weather) */}
+      <PixelScene phase={now ? phaseOf(now.getTime(), wx?.sunrise, wx?.sunset, wx?.isDay) : 'night'} mode={wantMode && wantMode !== 'signature' ? wantMode : 'clear'} reduced={reduced} />
       {/* Full-screen animated scene (decorative) */}
       {base && !sceneDown && (
         <SceneCanvas key={scene} base={base} mode={variant} videoRef={videoRef} reduced={reduced} onFail={onSceneFail} />
@@ -2067,18 +2070,6 @@ function AqiPill({ aqi, className = '' }) {
 }
 
 // pct (0-100 or null) adds a thin bar; omit it for a plain tile
-// CSS-only lofi night sky (gradient, twinkling pixel stars, glowing moon): the backdrop while a scene loads and the
-// fallback when it can't load.
-function NightSky() {
-  return (
-    <div className="night-sky fixed top-0 left-0 w-full h-lvh" aria-hidden="true">
-      <div className="night-stars absolute inset-0" />
-      <div className="night-stars night-stars-2 absolute inset-0" />
-      <div className="absolute top-[5%] right-[4%] w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-lofi-highlight shadow-[0_0_60px_20px_color-mix(in_oklab,var(--color-lofi-highlight)_35%,transparent)] motion-safe:animate-float" />
-    </div>
-  )
-}
-
 // Pixel-sharp scene: redraws each video frame onto a device-resolution canvas with smoothing off, the way
 // loficities draws its own canvas. Browsers smooth a scaled <video> (Chrome ignores image-rendering on video),
 // which blurs pixel edges on 4K. The videos sit underneath as frame sources (and show their poster before the
