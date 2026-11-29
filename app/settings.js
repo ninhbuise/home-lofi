@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useEffect, useRef, useState } from 'react'
-import { AUTH_URL, DAY_SCENES, SCENES, SCENES_URL } from '../lib/data'
+import { DAY_SCENES, SCENES, SCENES_URL, signInUrl } from '../lib/data'
 import { DEFAULTS, LOCK_BLUR_MAX, SCENE_WEATHER, THEMES, customTheme, liveText, sceneName } from '../lib/settings'
 import { tavarianPost } from './player'
 
@@ -235,7 +235,7 @@ function SyncStatus({ status }) {
         {status === 'signin' && (
           <>
             {' · '}
-            <a href={`${AUTH_URL}/?rd=${encodeURIComponent(location.href)}`} className="text-lofi-primary hover:underline">
+            <a href={signInUrl(location.href)} className="text-lofi-primary hover:underline">
               sign in to sync
             </a>
           </>

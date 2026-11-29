@@ -2,7 +2,7 @@
 
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { AUTH_URL, DAY_SCENES, DEFAULT_LOC, SCENES, SCENES_URL, SERVICES } from '../lib/data'
+import { DAY_SCENES, DEFAULT_LOC, SCENES, SCENES_URL, SERVICES, signInUrl } from '../lib/data'
 import { STATIONS, stationById } from '../lib/stations'
 import { privateAnswer, retryIn } from '../lib/private-poll'
 import { RadioPanel, StationList, coverOf, useMounted, useRadio, useRadioInfo } from './radio'
@@ -2347,6 +2347,10 @@ function Hub({ status, priv, privFailed, owner }) {
         <div className="z-10 grow min-w-0">
           <h2 className="text-xl font-medium text-white flex items-center gap-3">
             <i className="fa-solid fa-network-wired text-lofi-primary" aria-hidden="true" /> Home Services Hub
+            {/* the owner's Hub: health + service logs, behind Cloudflare Access (app/hub) */}
+            <a href="/hub" className="ml-auto text-xs font-mono text-lofi-muted hover:text-lofi-primary transition-colors" title="Server Hub: health and logs (sign in)" aria-label="Open the Server Hub">
+              <i className="fa-solid fa-terminal" aria-hidden="true" />
+            </a>
           </h2>
           <div className="mt-1 flex items-center justify-between gap-2">
             <p className="text-xs @lg:text-sm text-lofi-muted font-mono truncate">Self-hosted</p>
@@ -2392,7 +2396,7 @@ function enter(el) {
   )
 }
 // the auth portal, coming back to this page after login
-const signIn = () => `${AUTH_URL}/?rd=${encodeURIComponent(location.href)}`
+const signIn = () => signInUrl(location.href)
 const TAB_ICON = { All: 'fa-border-all', Sites: 'fa-globe', Apps: 'fa-cubes', Developer: 'fa-code', Contact: 'fa-address-card', Entertainment: 'fa-gamepad', Internal: 'fa-lock' }
 // Painted-stroke edges: straight on the left, torn on the right (two layers give the rough brush look)
 const BRUSH = 'polygon(0% 6%, 93% 0%, 100% 22%, 95% 44%, 99% 66%, 93% 100%, 1% 94%)'
@@ -3370,7 +3374,7 @@ function SpotifyPanel({ sp, owner, wasOwner, ctl }) {
 function SignInToControl() {
   return (
     <p className="mt-2 text-center text-[11px] font-mono">
-      <a href={`${AUTH_URL}/?rd=${encodeURIComponent(location.href)}`} className="text-lofi-primary hover:underline inline-flex items-center gap-1.5">
+      <a href={signIn()} className="text-lofi-primary hover:underline inline-flex items-center gap-1.5">
         <i className="fa-solid fa-lock text-[10px]" aria-hidden="true" /> Sign in to control
       </a>
     </p>
@@ -3728,7 +3732,6 @@ function Server({ d, failed, owner }) {
     if (hosts != null) rememberShape({ hosts, power: power ? power.split(',').map((b) => b === 'true') : [] })
   }, [hosts, power])
   if (d === undefined) return failed ? null : <ServerSkeleton />
-  const here = encodeURIComponent(location.href)
 
   if (!d) {
     return (
@@ -3738,7 +3741,7 @@ function Server({ d, failed, owner }) {
           <span className="truncate">Server &amp; internal apps</span>
         </p>
         <a
-          href={`${AUTH_URL}/?rd=${here}`}
+          href={signIn()}
           aria-label="Sign in to see server status and internal services"
           className="shrink-0 text-xs font-mono text-lofi-primary bg-lofi-primary/10 hover:bg-lofi-primary/20 px-3 py-2 rounded-full border border-lofi-primary/20 transition-colors"
         >

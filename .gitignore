@@ -4,6 +4,7 @@ node_modules
 .env*
 !.env.example
 private-services.json
+hub-services.json
 # scene videos are large (~50 MB each) and third-party art: copy them to the server separately (README > Scenes)
 public/scenes/*
 !public/scenes/.gitkeep

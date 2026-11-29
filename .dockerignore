@@ -6,6 +6,7 @@ docker-compose.yml
 README.md
 .env*
 private-services.json
+hub-services.json
 # scene videos (~GBs) never go into the image: serve them from SCENES_URL, or mount public/scenes (README)
 public/scenes/*
 !public/scenes/.gitkeep
