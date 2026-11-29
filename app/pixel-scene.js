@@ -1,11 +1,11 @@
 'use client'
 
-// The pixel Lâm Viên Square (Đà Lạt) behind the page, seen from about 45° above: the artichoke dome and the dã quỳ bud
-// on the plaza, Xuân Hương lake, the far shore and Langbiang (lib/pixel-draw.js draws it, an original drawing). Drawn
-// at 320×180 and scaled up with sharp pixels, so it needs no video files; shows whenever a video scene isn't playing.
-// It follows the Weather card: `phase` (night / dawn / day / dusk at the city's sunrise and sunset) and `mode` (the
-// scene weather: clear, drizzle, rain, thunderstorm, snow, leaves). About 15 frames a second while the tab shows
-// (requestAnimationFrame stops in a hidden tab); reduced motion: one still.
+// The pixel Lâm Viên Square (Đà Lạt) behind the page: a drone's view of its big yellow dome, golden petals swirling
+// around the blue skylight, the shrub ring, the plaza, the hill and the villas behind (lib/pixel-draw.js draws it, an
+// original drawing). Drawn at 320×180 and scaled up with sharp pixels, so it needs no video files; shows whenever a
+// video scene isn't playing. It follows the Weather card: `phase` (night / dawn / day / dusk at the city's sunrise and
+// sunset) and `mode` (the scene weather: clear, drizzle, rain, thunderstorm, snow, leaves). About 15 frames a second
+// while the tab shows (requestAnimationFrame stops in a hidden tab); reduced motion: one still.
 import { useEffect, useRef } from 'react'
 import { H, W } from '../lib/pixel-scene'
 import { createScene } from '../lib/pixel-draw'
