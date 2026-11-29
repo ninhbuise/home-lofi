@@ -4,6 +4,7 @@
 // hub-services.json (lib/hub.js). Data: /api/hub/status every 5 s, /api/hub/logs every 2 s while following, both only
 // while the tab is visible. A 404 from either = not signed in through Cloudflare Access (or Access isn't set up).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { safeBack } from '../../lib/data'
 
 const STATUS_MS = 5000
 const LOGS_MS = 2000
@@ -81,6 +82,13 @@ export default function Hub() {
     setTab(id)
   }
 
+  // a "Sign in" elsewhere on the site came here (/hub?rd=/) for Cloudflare's login: signed in now, so back it goes
+  const back = typeof location === 'undefined' ? null : safeBack(new URLSearchParams(location.search).get('rd'))
+  useEffect(() => {
+    if (st && back) location.replace(back)
+  }, [st, back])
+
+  if (st && back) return <Shell><p className="text-lofi-muted font-mono text-sm animate-pulse">Signed in, taking you back…</p></Shell>
   if (st === undefined) return <Shell><p className="text-lofi-muted font-mono text-sm animate-pulse">Loading the Hub…</p></Shell>
   if (st === null) return <Locked />
 
@@ -141,7 +149,7 @@ function Locked() {
         <p className="text-sm text-lofi-muted">
           Sign in through Cloudflare Access to see the server&apos;s health and logs. If you are signed in and still see this, Access isn&apos;t set up for this path yet (README, &quot;Server Hub&quot;).
         </p>
-        <a href="/hub" className="text-sm font-mono text-lofi-primary bg-lofi-primary/10 hover:bg-lofi-primary/20 px-5 py-2 rounded-full border border-lofi-primary/20 transition-colors">
+        <a href={location.pathname + location.search} className="text-sm font-mono text-lofi-primary bg-lofi-primary/10 hover:bg-lofi-primary/20 px-5 py-2 rounded-full border border-lofi-primary/20 transition-colors">
           Sign in
         </a>
       </section>
