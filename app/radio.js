@@ -406,7 +406,7 @@ export function useRadio({ station, info, onStation, onTune, host }) {
     ms.metadata = new MediaMetadata({
       title: now?.title ?? station.name,
       artist: now?.artist ?? `${station.by} · ${station.sub}`,
-      album: `${station.emoji} ${station.name} · wliafdew.dev radio`,
+      album: `${station.emoji} ${station.name} · radio`,
       artwork: art ? [{ src: art, sizes: station.kind === 'youtube' ? '320x180' : '256x256', type: station.kind === 'youtube' ? 'image/jpeg' : 'image/png' }] : [],
     })
     ms.playbackState = m.want ? 'playing' : 'paused'

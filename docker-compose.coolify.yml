@@ -8,12 +8,14 @@ services:
       context: .
       args:
         NEXT_PUBLIC_SCENES_URL: ${SCENES_URL:-} # build-time: redeploy after changing it
+        NEXT_PUBLIC_AUTH_URL: ${AUTH_URL:-} # Authelia portal; empty = no sign-in link
+        NEXT_PUBLIC_SOUNDS_URL: ${SOUNDS_URL:-} # recorded ambient sounds; empty = generated sounds only
     restart: unless-stopped
     expose:
       - "3000"
     environment:
       GATE_SECRET: ${GATE_SECRET:?} # openssl rand -hex 32; the proxy injects it as x-home-gate on /api/private
-      WEATHER_API_URL: ${WEATHER_API_URL:-https://api.weather.wliafdew.dev}
+      WEATHER_API_URL: ${WEATHER_API_URL:-}
       DISK_PATH: ${DISK_PATH:-/}
       # CPU + RAM watts on the Server line, from the power-meter container (README "Power"); empty = hidden
       POWER_URL: ${POWER_URL:-http://power-meter:8080/power.json}
@@ -23,33 +25,37 @@ services:
       SERVER_NAME: ${SERVER_NAME:-lenovo}
       # Steam card's library numbers (games owned, total hours); the status works without it
       STEAM_API_KEY: ${STEAM_API_KEY:-}
+      # your SteamID64: the Steam card (none without it)
+      STEAM_ID: ${STEAM_ID:-}
+      # Web Push contact (VAPID sub): mailto:you@example.com or your site's URL
+      PUSH_SUBJECT: ${PUSH_SUBJECT:-}
       # Spotify now-playing pill, see README "Spotify now playing" (off unless all three are set)
       SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
       SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
       SPOTIFY_REFRESH_TOKEN: ${SPOTIFY_REFRESH_TOKEN:-}
       # Player tab: the Tavarian home player, see README "Tavarian player" (off unless TAVARIAN_TOKEN is set)
-      TAVARIAN_URL: ${TAVARIAN_URL:-https://tavarian.wliafdew.dev}
+      TAVARIAN_URL: ${TAVARIAN_URL:-}
       TAVARIAN_TOKEN: ${TAVARIAN_TOKEN:-}
       # the home WARP proxy: the direct route to Tavarian (OVH) loses packets at times. `off` = direct
-      TAVARIAN_PROXY: ${TAVARIAN_PROXY:-http://10.10.0.217:1082}
+      TAVARIAN_PROXY: ${TAVARIAN_PROXY:-}
       # the owner's Reading bar: books in progress in Kavita, see README "Reading" (off until KAVITA_API_KEY is set).
       # Kavita is on its own Coolify network (the name `kavita` doesn't resolve from here): the host's LAN address
-      KAVITA_URL: ${KAVITA_URL:-http://10.10.0.217:5000}
+      KAVITA_URL: ${KAVITA_URL:-}
       KAVITA_API_KEY: ${KAVITA_API_KEY:-}
-      KAVITA_PUBLIC_URL: ${KAVITA_PUBLIC_URL:-https://kavita.wliafdew.dev}
+      KAVITA_PUBLIC_URL: ${KAVITA_PUBLIC_URL:-}
       KAVITA_TZ: ${KAVITA_TZ:-Asia/Ho_Chi_Minh}
       # the gaming PC on the Server card: moni-relay on this host (host network, so the LAN address), see README
       # "Gaming PC". PC_WAKE_TOKEN = the relay's MONI_WAKE_TOKEN: the owner's Wake button (empty = no button)
-      PC_URL: ${PC_URL:-http://10.10.0.217:5007}
+      PC_URL: ${PC_URL:-}
       PC_WAKE_TOKEN: ${PC_WAKE_TOKEN:-}
       # the router's fans on the Server card (owner-only): fan-control on the Razer (an Arduino on its USB), see README
       # "Router fans". It has no login: only this server talks to it
-      FAN_URL: ${FAN_URL:-http://10.10.0.162:8088}
+      FAN_URL: ${FAN_URL:-}
       # Talk to Jade (lib/jade.js): the voice assistant's xiaozhi WebSocket on the Razer, and this page's device id there
-      JADE_WS_URL: ${JADE_WS_URL:-ws://10.10.0.162:8004/xiaozhi/v1/}
+      JADE_WS_URL: ${JADE_WS_URL:-}
       JADE_DEVICE_ID: ${JADE_DEVICE_ID:-home-lofi}
       # the owner's News: the news agent's digests on the LAN (latest.json, archive/), see README "News"
-      NEWS_URL: ${NEWS_URL:-http://10.10.0.162:8090}
+      NEWS_URL: ${NEWS_URL:-}
       # owner-only settings sync, see README "Settings sync" (off unless all three are set)
       DATABASE_URL: ${DATABASE_URL:-}
       OWNER_USER: ${OWNER_USER:-}

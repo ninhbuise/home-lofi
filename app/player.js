@@ -579,7 +579,7 @@ export function usePlayerAudio(tv, { owner, onListen }) {
         ms.metadata = new MediaMetadata({
           title: plain(song?.title) || 'Home station',
           artist: who,
-          album: plain(song?.album) || 'Home station · wliafdew.dev',
+          album: plain(song?.album) || 'Home station',
           artwork: art
             ? [{ src: art, sizes: art.startsWith('https://i.ytimg.com/') ? '320x180' : '640x640', type: 'image/jpeg' }] // (YouTube 16:9, Spotify square)
             : [{ src: stationCover(), sizes: '256x256', type: 'image/png' }],

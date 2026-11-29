@@ -1,9 +1,10 @@
 import { parseGeoQuery, shapeGeo, memoCache } from '../../../lib/weather'
 
-const BASE = process.env.WEATHER_API_URL || 'https://api.weather.wliafdew.dev'
+const BASE = process.env.WEATHER_API_URL || '' // .env; no city search without it
 const cache = memoCache(500, 24 * 60 * 60 * 1000)
 
 export async function GET(request) {
+  if (!BASE) return Response.json({ error: 'search unavailable' }, { status: 502 })
   const q = parseGeoQuery(request.nextUrl.searchParams.get('q'))
   if (!q) return Response.json({ error: 'invalid query' }, { status: 400 })
 

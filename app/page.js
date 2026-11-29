@@ -1560,7 +1560,7 @@ function Weather({ ctl, status, setStatus, setWx, cloudLoc, onPick }) {
           className="w-full bg-lofi-base/80 border border-white/10 rounded-xl py-2.5 pl-10 pr-20 text-white placeholder:text-lofi-muted focus:outline-none focus:border-lofi-primary/50 transition-all font-mono text-sm shadow-inner"
         />
         <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-lofi-muted text-sm" aria-hidden="true" />
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2" title={`weather.wliafdew.dev: ${status}`}>
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2" title={`Weather API: ${status}`}>
           <span className="text-[9px] font-mono text-lofi-muted hidden sm:block opacity-50">
             {{ loading: 'API ...', ok: 'API OK', error: 'API ERR' }[status]}
           </span>
@@ -2349,7 +2349,7 @@ function Hub({ status, priv, privFailed, owner }) {
             <i className="fa-solid fa-network-wired text-lofi-primary" aria-hidden="true" /> Home Services Hub
           </h2>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="text-xs @lg:text-sm text-lofi-muted font-mono truncate">Gateway: home.wliafdew.dev</p>
+            <p className="text-xs @lg:text-sm text-lofi-muted font-mono truncate">Self-hosted</p>
             <p className="@lg:hidden shrink-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 bg-lofi-base/50 border border-white/5 font-mono text-[11px]" title="System status · round-trip to /api/health">
               <span className={`w-1.5 h-1.5 rounded-full ${DOT[status]}`} aria-hidden="true" />
               <span className={color}>{shown}</span>
@@ -2618,7 +2618,7 @@ function Services({ priv, privFailed }) {
             {/* name + live status only; the card goes nowhere and every one wears the sealed vault */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4">
               {teaser?.map((s) => (
-                <ServiceCard key={s.name} s={{ ...s, href: '#', host: '█████.wliafdew.dev', deco: 'vault' }} accent={accentOf(s, n++)} live={s.live} />
+                <ServiceCard key={s.name} s={{ ...s, href: '#', host: '█████.internal', deco: 'vault' }} accent={accentOf(s, n++)} live={s.live} />
               ))}
             </div>
           </>

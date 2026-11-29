@@ -9,6 +9,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # scene video host, inlined into the client bundle at build time ('' -> /scenes in public/)
 ARG NEXT_PUBLIC_SCENES_URL=
 ENV NEXT_PUBLIC_SCENES_URL=$NEXT_PUBLIC_SCENES_URL
+# the sign-in portal (Authelia) and the recorded ambient sounds' folder, also inlined ('' = none)
+ARG NEXT_PUBLIC_AUTH_URL=
+ENV NEXT_PUBLIC_AUTH_URL=$NEXT_PUBLIC_AUTH_URL
+ARG NEXT_PUBLIC_SOUNDS_URL=
+ENV NEXT_PUBLIC_SOUNDS_URL=$NEXT_PUBLIC_SOUNDS_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
