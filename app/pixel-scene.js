@@ -4,7 +4,8 @@
 // around the blue skylight, the shrub ring, the plaza, the hill and the villas behind (lib/pixel-draw.js draws it, an
 // original drawing). Drawn at 320×180 and scaled up with sharp pixels, so it needs no video files; shows whenever a
 // video scene isn't playing. It follows the Weather card: `phase` (night / dawn / day / dusk at the city's sunrise and
-// sunset) and `mode` (the scene weather: clear, drizzle, rain, thunderstorm, snow, leaves). About 15 frames a second
+// sunset) and `mode` (the scene weather: clear, drizzle, rain, thunderstorm, snow, leaves), and with Live weather `code` (the WMO
+// weather code: how cloudy, fog, light or heavy rain). About 15 frames a second
 // while the tab shows (requestAnimationFrame stops in a hidden tab); reduced motion: one still.
 import { useEffect, useRef } from 'react'
 import { H, W } from '../lib/pixel-scene'
@@ -12,13 +13,15 @@ import { createScene } from '../lib/pixel-draw'
 
 const FPS = 15
 
-export default function PixelScene({ phase = 'night', mode = 'clear', reduced = false }) {
+// className: where it sits (default: the full-screen background); the scene picker's previews pass their own, with
+// `reduced` for one still frame.
+export default function PixelScene({ phase = 'night', mode = 'clear', code, reduced = false, className = 'fixed top-0 left-0 w-full h-lvh' }) {
   const ref = useRef(null)
 
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
-    const frame = createScene(canvas, { phase, mode })
+    const frame = createScene(canvas, { phase, mode, code })
     if (reduced) {
       frame(10)
       return
@@ -33,7 +36,7 @@ export default function PixelScene({ phase = 'night', mode = 'clear', reduced = 
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [phase, mode, reduced])
+  }, [phase, mode, code, reduced])
 
   return (
     <canvas
@@ -41,7 +44,7 @@ export default function PixelScene({ phase = 'night', mode = 'clear', reduced = 
       width={W}
       height={H}
       aria-hidden="true"
-      className="fixed top-0 left-0 w-full h-lvh"
+      className={className}
       style={{ imageRendering: 'pixelated', objectFit: 'cover' }}
     />
   )

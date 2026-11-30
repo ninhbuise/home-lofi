@@ -184,7 +184,14 @@ export default function Home() {
   const wantDay = !!now && DAY_SCENES.includes(scene) && isDaytime(wx, now)
   const variant = mode && dayVariant(mode, scene, wantDay, badVariants)
   const base = scene && variant && sceneBase(SCENES_URL, scene, variant)
-  const [sceneDown, setSceneDown] = useState(false) // signature files missing / host down -> night sky fallback
+  const [sceneDown, setSceneDown] = useState(false) // signature files missing / host down -> the pixel scene alone
+  // the pixel Lâm Viên Square's look (app/pixel-scene.js): it draws every scene weather itself, so with no video it's
+  // what the scene picker shows and names (not "offline")
+  const pixel = {
+    phase: now ? phaseOf(now.getTime(), wx?.sunrise, wx?.sunset, wx?.isDay) : 'night',
+    mode: wantMode && wantMode !== 'signature' ? wantMode : 'clear',
+    code: set.weather === 'live' ? wx?.code : undefined,
+  }
   useEffect(() => void setSceneDown(false), [base])
   const onSceneFail = (m) => (m === 'signature' ? setSceneDown(true) : setBadVariants((b) => new Set(b).add(`${m}/${scene}`)))
 
@@ -633,7 +640,7 @@ export default function Home() {
     <SteamData value={steam}>
       {/* The pixel Lâm Viên Square, Đà Lạt (app/pixel-scene.js): shows while a video scene loads, and whenever there isn't one. It follows
           the Weather card: the city's sunrise / sunset and the scene weather (Live = the real weather) */}
-      <PixelScene phase={now ? phaseOf(now.getTime(), wx?.sunrise, wx?.sunset, wx?.isDay) : 'night'} mode={wantMode && wantMode !== 'signature' ? wantMode : 'clear'} reduced={reduced} />
+      <PixelScene {...pixel} reduced={reduced} />
       {/* Full-screen animated scene (decorative) */}
       {base && !sceneDown && (
         <SceneCanvas key={scene} base={base} mode={variant} videoRef={videoRef} reduced={reduced} onFail={onSceneFail} />
@@ -661,7 +668,7 @@ export default function Home() {
               className="order-2 min-[900px]:order-none ml-auto min-[900px]:ml-0"
               set={set}
               update={update}
-              scene={{ id: scene, base, down: sceneDown, want: wantMode, mode, from: wx?.name, desc: wx?.desc, wantDay, day: variant?.startsWith('day/') }}
+              scene={{ id: scene, base, down: sceneDown, want: wantMode, mode: sceneDown ? wantMode : mode, from: wx?.name, desc: wx?.desc, wantDay, day: variant?.startsWith('day/'), pixel }}
               onGallery={openGallery}
             />
             {/* ⚙️ Settings (everyone's), the owner's Pins, Reading (only while a book is in progress), News and GitHub (everyone's), then the bell:
