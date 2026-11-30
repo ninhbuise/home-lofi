@@ -815,7 +815,7 @@ Set it up once:
    ```
 5. Restart the app.
 
-**Which logs.** `hub-services.json` next to the app (or `HUB_SERVICES_FILE`); copy `hub-services.example.json` to start:
+**Which logs.** `hub-services.json` in the project folder (also found from the standalone server in `.next/standalone`), or the path in `HUB_SERVICES_FILE`; copy `hub-services.example.json` to start:
 
 ```json
 [{ "id": "dapan", "name": "Dapan", "unit": "dapan.service", "scope": "user", "icon": "fa-brands fa-discord" }]
@@ -932,6 +932,27 @@ Each scene `<id>` needs three files (in the static folder, or `public/scenes/`):
 | `<id>.webp` | first frame, used as the poster |
 
 Then add `<id>` to `SCENES` in `lib/data.js`.
+
+Out of the box `SCENES` holds the **pixel scenes**, drawn in code, so they need no files and follow the Scene weather
+and the sun by themselves:
+
+| id | what's in it |
+| --- | --- |
+| `lam-vien-square` | Đà Lạt: the yellow dã quỳ dome of Lâm Viên Square, the pine hill and villas |
+| `ho-chi-minh-city` | the Sài Gòn riverfront: Bitexco and Landmark 81, motorbikes, dinner cruises, water hyacinth |
+| `ha-noi` | Hoàn Kiếm Lake: the Turtle Tower, the red Thê Húc bridge, Ngọc Sơn temple, a willow |
+| `ha-long` | Hạ Long Bay: karsts in the mist, the Fighting Cock rocks, junks with batwing sails |
+| `hoi-an` | Hội An: yellow shophouses and silk lanterns, the Japanese Covered Bridge, floating lanterns |
+| `tokyo` | Tokyo Tower and the Skytree before Mount Fuji, a train on the viaduct, a lantern-lit street, a cherry tree |
+| `paris` | the Eiffel Tower over Haussmann roofs and the Seine; gold at night, sparkling every minute, its searchlight |
+| `moscow` | Red Square: St Basil's onion domes, the Kremlin wall and the Spasskaya Tower's ruby star |
+| `singapore` | Marina Bay: Marina Bay Sands and its SkyPark, the ArtScience lotus, the Supertrees, the Merlion; lasers at night |
+| `hong-kong` | Victoria Harbour: the Peak, IFC, the Bank of China, Star Ferries, a red-sail junk; the Symphony of Lights |
+
+When the Weather card's city is within ~22 km of one of them, the scene switches to it (once per change of city; a
+scene you pick by hand stays until the city changes again). Places and names live in `PLACES` (`lib/pixel-scene.js`),
+each drawing in `lib/scenes/<id>.js` on the shared engine `lib/pixel-draw.js` (sky, sun / moon, clouds, weather) and
+`lib/pixel-kit.js` (shapes, water reflections, people, lights, mist).
 
 **Weather variants** (optional) live in one subfolder per weather, with the same three files per scene:
 

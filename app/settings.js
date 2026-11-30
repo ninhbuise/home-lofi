@@ -2,8 +2,10 @@
 
 import { createContext, useEffect, useRef, useState } from 'react'
 import { DAY_SCENES, SCENES, SCENES_URL, signInUrl } from '../lib/data'
-import { DEFAULTS, LOCK_BLUR_MAX, SCENE_WEATHER, THEMES, customTheme, liveText, sceneName } from '../lib/settings'
+import { DEFAULTS, LOCK_BLUR_MAX, SCENE_WEATHER, THEMES, customTheme, liveText, plain, sceneName } from '../lib/settings'
+import { PLACES } from '../lib/pixel-scene'
 import { tavarianPost } from './player'
+import PixelScene from './pixel-scene'
 
 // settings + `reduced` (Motion: Reduced, or the OS asks for it), provided by Home
 export const Prefs = createContext({ ...DEFAULTS, reduced: false })
@@ -735,14 +737,17 @@ function StationBackend({ dlg }) {
 
 // A scene's poster (<base>.webp: the one the scene itself already loaded), cross-fading when it changes: the old one
 // stays underneath until the new one has loaded and faded in. No base (Live waiting) = night sky; down = night sky + moon.
-export function ScenePoster({ base, down, className = '', imgClass = '' }) {
+// pixel = the pixel scene's { phase, mode, code }: drawn (one still) instead of the moon when the video is down.
+export function ScenePoster({ base, down, pixel, className = '', imgClass = '' }) {
   const src = base ? `${base}.webp` : null
   const [shown, setShown] = useState([{ src, k: 0 }]) // the last two; a fresh key per change, so even a switch back fades
   const top = shown.at(-1)
   if (top.src !== src) setShown([top, { src, k: top.k + 1 }]) // derived state: re-renders before paint
   return (
     <span className={`night-sky block relative overflow-hidden ${className}`}>
-      {down ? (
+      {down && pixel ? (
+        <PixelScene {...pixel} reduced className={`absolute inset-0 w-full h-full object-cover ${imgClass}`} />
+      ) : down ? (
         <i className="fa-solid fa-moon absolute top-1/2 left-1/2 -translate-1/2 text-lofi-highlight" aria-hidden="true" />
       ) : (
         shown.map(
@@ -770,7 +775,7 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
   const btn = useRef(null)
   const dlg = useRef(null)
   useStillPage(dlg)
-  const name = sceneName(scene.id ?? 'london')
+  const name = sceneName(scene.id ?? 'lam-vien-square')
   const wx = wxName(set.weather, scene.want)
   const hint = weatherHint(set, scene)
   const dayLine = dayHint(scene)
@@ -803,19 +808,19 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
         ref={btn}
         onClick={open}
         aria-haspopup="dialog"
-        aria-label={`Scene: ${name}${scene.down ? ' (could not load)' : ''}, weather ${wx}. Change scene or weather`}
-        title={scene.down ? 'Scene could not load, showing the night sky' : 'Change scene or weather'}
+        aria-label={`Scene: ${name}, weather ${wx}. Change scene or weather`}
+        title={scene.down ? 'Showing the pixel Lâm Viên Square (no video for this scene). Change scene or weather' : 'Change scene or weather'}
         className={`${className} min-w-0 flex items-center gap-2.5 p-1 sm:pr-3 rounded-xl bg-lofi-base/50 border border-white/5 text-left hover:border-white/20 transition-colors`}
       >
         <span className="relative shrink-0">
-          <ScenePoster base={scene.base} down={scene.down} className="w-16 h-9 rounded-lg" />
+          <ScenePoster base={scene.base} down={scene.down} pixel={scene.pixel} className="w-16 h-9 rounded-lg" />
           <span className="absolute -bottom-1 -right-1 w-[18px] h-[18px] rounded-full bg-lofi-base border border-white/15 flex items-center justify-center text-[8px] text-lofi-primary shadow">
             <i className={`fa-solid ${SCENE_WX[set.weather][1]}`} aria-hidden="true" />
           </span>
         </span>
         <span className="max-sm:hidden min-w-0">
           <span className="block max-w-28 truncate text-xs text-white">{name}</span>
-          <span className={`block max-w-28 truncate text-[10px] font-mono ${scene.down ? 'text-red-400' : 'text-lofi-muted'}`}>{scene.down ? 'offline' : wx}</span>
+          <span className="block max-w-28 truncate text-[10px] font-mono text-lofi-muted">{wx}</span>
         </span>
         {/* wrapped: Font Awesome's unlayered display beats Tailwind's hidden on the <i> itself */}
         <span className="max-sm:hidden text-[9px] text-lofi-muted" aria-hidden="true">
@@ -858,6 +863,7 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
               <ScenePoster
                 base={scene.base}
                 down={scene.down}
+                pixel={scene.pixel}
                 className="aspect-video text-2xl"
                 imgClass="group-hover:scale-105 group-hover:brightness-110 group-focus-visible:scale-105 group-focus-visible:brightness-110"
               />
@@ -912,12 +918,13 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
 
 // Full-screen scene picker. Posters come in the wanted weather variant, falling back to the signature poster, then to
 // the night-sky placeholder (scene not uploaded yet).
-export function Gallery({ dlg, scene, variant, onPick }) {
+// pixel: the pixel scenes' { phase, mode, code }: their tiles draw them (they have no poster files), in today's light and weather
+export function Gallery({ dlg, scene, variant, pixel, onPick }) {
   useStillPage(dlg)
   const [q, setQ] = useState('')
   const grid = useRef(null)
-  const t = q.trim().toLowerCase()
-  const shown = SCENES.filter((id) => sceneName(id).toLowerCase().includes(t))
+  const t = plain(q.trim())
+  const shown = SCENES.filter((id) => plain(`${sceneName(id)} ${PLACES.find((p) => p.id === id)?.city ?? ''}`).includes(t))
   const v = variant && variant !== 'signature' ? variant : null
 
   // arrows move between tiles; up/down jump one row (= tiles sharing the first tile's top)
@@ -1012,6 +1019,9 @@ export function Gallery({ dlg, scene, variant, onPick }) {
                       on ? 'border-transparent ring-2 ring-lofi-primary' : 'border-white/10'
                     }`}
                   >
+                    {pixel && PLACES.some((p) => p.id === id) ? (
+                      <PixelScene {...pixel} scene={id} reduced className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus-visible:scale-110" />
+                    ) : (
                     <img
                       src={v ? `${SCENES_URL}/${v}/${id}.webp` : sig}
                       data-fallback={v ? sig : undefined}
@@ -1022,6 +1032,7 @@ export function Gallery({ dlg, scene, variant, onPick }) {
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus-visible:scale-110"
                       style={{ imageRendering: 'pixelated' }}
                     />
+                    )}
                     {on && (
                       <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-lofi-primary text-lofi-base flex items-center justify-center text-[11px] shadow-lg">
                         <i className="fa-solid fa-check" aria-hidden="true" />
@@ -1044,5 +1055,5 @@ export function Gallery({ dlg, scene, variant, onPick }) {
 
 export const randomScene = (not) => {
   const pool = SCENES.filter((id) => id !== not)
-  return pool[Math.floor(Math.random() * pool.length)]
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : SCENES[0] // one scene: that one
 }
