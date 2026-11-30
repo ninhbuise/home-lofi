@@ -933,8 +933,21 @@ Each scene `<id>` needs three files (in the static folder, or `public/scenes/`):
 
 Then add `<id>` to `SCENES` in `lib/data.js`.
 
-Out of the box `SCENES` has only `lam-vien-square`: the pixel Lâm Viên Square (Đà Lạt), drawn in code
-(`app/pixel-scene.js`, `lib/pixel-draw.js`), so it needs no files and follows the Scene weather and the sun by itself.
+Out of the box `SCENES` holds the **pixel scenes**, drawn in code, so they need no files and follow the Scene weather
+and the sun by themselves:
+
+| id | what's in it |
+| --- | --- |
+| `lam-vien-square` | Đà Lạt: the yellow dã quỳ dome of Lâm Viên Square, the pine hill and villas |
+| `ho-chi-minh-city` | the Sài Gòn riverfront: Bitexco and Landmark 81, motorbikes, dinner cruises, water hyacinth |
+| `ha-noi` | Hoàn Kiếm Lake: the Turtle Tower, the red Thê Húc bridge, Ngọc Sơn temple, a willow |
+| `ha-long` | Hạ Long Bay: karsts in the mist, the Fighting Cock rocks, junks with batwing sails |
+| `hoi-an` | Hội An: yellow shophouses and silk lanterns, the Japanese Covered Bridge, floating lanterns |
+
+When the Weather card's city is within ~22 km of one of them, the scene switches to it (once per change of city; a
+scene you pick by hand stays until the city changes again). Places and names live in `PLACES` (`lib/pixel-scene.js`),
+each drawing in `lib/scenes/<id>.js` on the shared engine `lib/pixel-draw.js` (sky, sun / moon, clouds, weather) and
+`lib/pixel-kit.js` (shapes, water reflections, people, lights, mist).
 
 **Weather variants** (optional) live in one subfolder per weather, with the same three files per scene:
 

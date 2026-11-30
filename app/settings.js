@@ -2,7 +2,8 @@
 
 import { createContext, useEffect, useRef, useState } from 'react'
 import { DAY_SCENES, SCENES, SCENES_URL, signInUrl } from '../lib/data'
-import { DEFAULTS, LOCK_BLUR_MAX, SCENE_WEATHER, THEMES, customTheme, liveText, sceneName } from '../lib/settings'
+import { DEFAULTS, LOCK_BLUR_MAX, SCENE_WEATHER, THEMES, customTheme, liveText, plain, sceneName } from '../lib/settings'
+import { PLACES } from '../lib/pixel-scene'
 import { tavarianPost } from './player'
 import PixelScene from './pixel-scene'
 
@@ -917,13 +918,13 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
 
 // Full-screen scene picker. Posters come in the wanted weather variant, falling back to the signature poster, then to
 // the night-sky placeholder (scene not uploaded yet).
-// pixel: the pixel scene's { phase, mode, code }: Lâm Viên Square's tile draws it (it has no poster file)
+// pixel: the pixel scenes' { phase, mode, code }: their tiles draw them (they have no poster files), in today's light and weather
 export function Gallery({ dlg, scene, variant, pixel, onPick }) {
   useStillPage(dlg)
   const [q, setQ] = useState('')
   const grid = useRef(null)
-  const t = q.trim().toLowerCase()
-  const shown = SCENES.filter((id) => sceneName(id).toLowerCase().includes(t))
+  const t = plain(q.trim())
+  const shown = SCENES.filter((id) => plain(`${sceneName(id)} ${PLACES.find((p) => p.id === id)?.city ?? ''}`).includes(t))
   const v = variant && variant !== 'signature' ? variant : null
 
   // arrows move between tiles; up/down jump one row (= tiles sharing the first tile's top)
@@ -1018,8 +1019,8 @@ export function Gallery({ dlg, scene, variant, pixel, onPick }) {
                       on ? 'border-transparent ring-2 ring-lofi-primary' : 'border-white/10'
                     }`}
                   >
-                    {id === 'lam-vien-square' && pixel ? (
-                      <PixelScene {...pixel} reduced className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus-visible:scale-110" />
+                    {pixel && PLACES.some((p) => p.id === id) ? (
+                      <PixelScene {...pixel} scene={id} reduced className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus-visible:scale-110" />
                     ) : (
                     <img
                       src={v ? `${SCENES_URL}/${v}/${id}.webp` : sig}

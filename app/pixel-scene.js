@@ -15,13 +15,13 @@ const FPS = 15
 
 // className: where it sits (default: the full-screen background); the scene picker's previews pass their own, with
 // `reduced` for one still frame.
-export default function PixelScene({ phase = 'night', mode = 'clear', code, reduced = false, className = 'fixed top-0 left-0 w-full h-lvh' }) {
+export default function PixelScene({ scene, phase = 'night', mode = 'clear', code, reduced = false, className = 'fixed top-0 left-0 w-full h-lvh' }) {
   const ref = useRef(null)
 
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
-    const frame = createScene(canvas, { phase, mode, code })
+    const frame = createScene(canvas, { scene, phase, mode, code })
     if (reduced) {
       frame(10)
       return
@@ -36,7 +36,7 @@ export default function PixelScene({ phase = 'night', mode = 'clear', code, redu
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [phase, mode, code, reduced])
+  }, [scene, phase, mode, code, reduced])
 
   return (
     <canvas

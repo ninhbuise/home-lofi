@@ -17,6 +17,8 @@ export async function GET(request) {
     const aqi = aq?.current?.us_aqi == null ? null : Math.round(aq.current.us_aqi)
     return Response.json({
       name: p.name,
+      lat: p.lat, // where it is: the scene picks the city's own pixel scene (lib/pixel-scene.js sceneFor)
+      lon: p.lon,
       temp: Math.round(c.temperature_2m),
       feelsLike: Math.round(c.apparent_temperature),
       code: c.weather_code,

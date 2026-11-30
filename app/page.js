@@ -3,7 +3,7 @@
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import PixelScene from './pixel-scene'
-import { phaseOf } from '../lib/pixel-scene'
+import { phaseOf, sceneFor } from '../lib/pixel-scene'
 import { DAY_SCENES, DEFAULT_LOC, DEFAULT_SCENE, SCENES, SCENES_URL, SERVICES, signInUrl } from '../lib/data'
 import { STATIONS, stationById } from '../lib/stations'
 import { privateAnswer, retryIn } from '../lib/private-poll'
@@ -185,9 +185,10 @@ export default function Home() {
   const variant = mode && dayVariant(mode, scene, wantDay, badVariants)
   const base = scene && variant && sceneBase(SCENES_URL, scene, variant)
   const [sceneDown, setSceneDown] = useState(false) // signature files missing / host down -> the pixel scene alone
-  // the pixel Lâm Viên Square's look (app/pixel-scene.js): it draws every scene weather itself, so with no video it's
-  // what the scene picker shows and names (not "offline")
+  // the pixel scenes' look (app/pixel-scene.js): they draw every scene weather themselves, so with no video the pixel
+  // scene is what the scene picker shows and names (not "offline")
   const pixel = {
+    scene,
     phase: now ? phaseOf(now.getTime(), wx?.sunrise, wx?.sunset, wx?.isDay) : 'night',
     mode: wantMode && wantMode !== 'signature' ? wantMode : 'clear',
     code: set.weather === 'live' ? wx?.code : undefined,
@@ -569,6 +570,22 @@ export default function Home() {
     cur?.focus({ preventScroll: true })
     cur?.scrollIntoView({ block: 'center' })
   }
+  // The Weather card's city calls up its own pixel scene (lib/pixel-scene.js sceneFor), once each time the city
+  // changes: a scene picked by hand stays until the city changes again
+  const sceneReady = scene !== null
+  useEffect(() => {
+    if (!sceneReady || !Number.isFinite(wx?.lat) || !Number.isFinite(wx?.lon)) return
+    const key = `${wx.lat.toFixed(2)},${wx.lon.toFixed(2)}`
+    if (load('sceneCity', null) === key) return
+    save('sceneCity', key)
+    const at = sceneFor(wx.lat, wx.lon)
+    if (!at) return
+    setScene((cur) => {
+      if (cur === at) return cur
+      save('scene', at)
+      return at
+    })
+  }, [wx?.lat, wx?.lon, sceneReady])
   function pickScene(id) {
     setScene(id)
     save('scene', id)
@@ -638,7 +655,7 @@ export default function Home() {
   return (
     <Prefs value={{ ...set, reduced }}>
     <SteamData value={steam}>
-      {/* The pixel Lâm Viên Square, Đà Lạt (app/pixel-scene.js): shows while a video scene loads, and whenever there isn't one. It follows
+      {/* The pixel scene (app/pixel-scene.js, lib/scenes): shows while a video scene loads, and whenever there isn't one. It follows
           the Weather card: the city's sunrise / sunset and the scene weather (Live = the real weather) */}
       <PixelScene {...pixel} reduced={reduced} />
       {/* Full-screen animated scene (decorative) */}
