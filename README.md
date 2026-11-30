@@ -943,6 +943,11 @@ and the sun by themselves:
 | `ha-noi` | Hoàn Kiếm Lake: the Turtle Tower, the red Thê Húc bridge, Ngọc Sơn temple, a willow |
 | `ha-long` | Hạ Long Bay: karsts in the mist, the Fighting Cock rocks, junks with batwing sails |
 | `hoi-an` | Hội An: yellow shophouses and silk lanterns, the Japanese Covered Bridge, floating lanterns |
+| `tokyo` | Tokyo Tower and the Skytree before Mount Fuji, a train on the viaduct, a lantern-lit street, a cherry tree |
+| `paris` | the Eiffel Tower over Haussmann roofs and the Seine; gold at night, sparkling every minute, its searchlight |
+| `moscow` | Red Square: St Basil's onion domes, the Kremlin wall and the Spasskaya Tower's ruby star |
+| `singapore` | Marina Bay: Marina Bay Sands and its SkyPark, the ArtScience lotus, the Supertrees, the Merlion; lasers at night |
+| `hong-kong` | Victoria Harbour: the Peak, IFC, the Bank of China, Star Ferries, a red-sail junk; the Symphony of Lights |
 
 When the Weather card's city is within ~22 km of one of them, the scene switches to it (once per change of city; a
 scene you pick by hand stays until the city changes again). Places and names live in `PLACES` (`lib/pixel-scene.js`),
