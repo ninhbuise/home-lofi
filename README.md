@@ -933,6 +933,9 @@ Each scene `<id>` needs three files (in the static folder, or `public/scenes/`):
 
 Then add `<id>` to `SCENES` in `lib/data.js`.
 
+Out of the box `SCENES` has only `lam-vien-square`: the pixel Lâm Viên Square (Đà Lạt), drawn in code
+(`app/pixel-scene.js`, `lib/pixel-draw.js`), so it needs no files and follows the Scene weather and the sun by itself.
+
 **Weather variants** (optional) live in one subfolder per weather, with the same three files per scene:
 
 ```

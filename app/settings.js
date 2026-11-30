@@ -774,7 +774,7 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
   const btn = useRef(null)
   const dlg = useRef(null)
   useStillPage(dlg)
-  const name = sceneName(scene.id ?? 'london')
+  const name = sceneName(scene.id ?? 'lam-vien-square')
   const wx = wxName(set.weather, scene.want)
   const hint = weatherHint(set, scene)
   const dayLine = dayHint(scene)
@@ -917,7 +917,8 @@ export function ScenePicker({ set, update, scene, onGallery, className = '' }) {
 
 // Full-screen scene picker. Posters come in the wanted weather variant, falling back to the signature poster, then to
 // the night-sky placeholder (scene not uploaded yet).
-export function Gallery({ dlg, scene, variant, onPick }) {
+// pixel: the pixel scene's { phase, mode, code }: Lâm Viên Square's tile draws it (it has no poster file)
+export function Gallery({ dlg, scene, variant, pixel, onPick }) {
   useStillPage(dlg)
   const [q, setQ] = useState('')
   const grid = useRef(null)
@@ -1017,6 +1018,9 @@ export function Gallery({ dlg, scene, variant, onPick }) {
                       on ? 'border-transparent ring-2 ring-lofi-primary' : 'border-white/10'
                     }`}
                   >
+                    {id === 'lam-vien-square' && pixel ? (
+                      <PixelScene {...pixel} reduced className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus-visible:scale-110" />
+                    ) : (
                     <img
                       src={v ? `${SCENES_URL}/${v}/${id}.webp` : sig}
                       data-fallback={v ? sig : undefined}
@@ -1027,6 +1031,7 @@ export function Gallery({ dlg, scene, variant, onPick }) {
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-focus-visible:scale-110"
                       style={{ imageRendering: 'pixelated' }}
                     />
+                    )}
                     {on && (
                       <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-lofi-primary text-lofi-base flex items-center justify-center text-[11px] shadow-lg">
                         <i className="fa-solid fa-check" aria-hidden="true" />
@@ -1049,5 +1054,5 @@ export function Gallery({ dlg, scene, variant, onPick }) {
 
 export const randomScene = (not) => {
   const pool = SCENES.filter((id) => id !== not)
-  return pool[Math.floor(Math.random() * pool.length)]
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : SCENES[0] // one scene: that one
 }

@@ -801,7 +801,7 @@ export default function Home() {
       <NewsModal nw={news} pn={pins} dlg={newsDlg} />
       <GithubModal gh={github} pn={pins} dlg={ghDlg} />
       <FocusSheet fc={focus} dlg={focusDlg} />
-      <Gallery dlg={galDlg} scene={scene} variant={wantMode} onPick={pickScene} />
+      <Gallery dlg={galDlg} scene={scene} variant={wantMode} pixel={pixel} onPick={pickScene} />
       <QuickPalette dlg={quickDlg} ctx={quick} />
       <Inbox dlg={inboxDlg} anchor={bellRef} hub={hub} now={tNow || null} />
       <AgentsInbox dlg={agentsDlg} anchor={agentsRef} hub={agents} now={tNow || null} />
