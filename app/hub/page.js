@@ -97,6 +97,7 @@ export default function Hub() {
   const svc = adguard ? null : st.services.find((s) => s.id === tab)
   return (
     <Shell user={st.user} name={st.name}>
+      <QuickLinks services={st.services} />
       <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Hub sections">
         <TabButton on={!svc && !adguard} onClick={() => go('overview')} icon="fa-solid fa-gauge-high" label="Overview" />
         {st.adguard && <TabButton on={adguard} onClick={() => go('adguard')} icon="fa-solid fa-shield-halved" label="AdGuard" />}
@@ -157,6 +158,34 @@ function Locked() {
         </a>
       </section>
     </Shell>
+  )
+}
+
+// the services' own web pages (`url` in hub-services.json, http(s) only: lib/hub.js), each in a new tab; none, no bar
+function QuickLinks({ services }) {
+  const links = services.filter((s) => s.url)
+  if (!links.length) return null
+  return (
+    <nav aria-label="Quick links" className="glass-panel rounded-2xl px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <span className="shrink-0 text-[11px] font-mono text-lofi-muted uppercase tracking-wider px-1 flex items-center gap-1.5">
+        <i className="fa-solid fa-bolt text-lofi-primary" aria-hidden="true" /> Open
+      </span>
+      {links.map((s) => (
+        <a
+          key={s.id}
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${s.name} · ${s.state}`}
+          className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm bg-lofi-base/50 border border-white/10 text-lofi-text hover:text-white hover:border-lofi-primary/40 hover:bg-lofi-primary/10 transition-colors"
+        >
+          <i className={`${s.icon} text-xs text-lofi-primary`} aria-hidden="true" />
+          {s.name}
+          <span className={`w-1.5 h-1.5 rounded-full ${stateOf(s.state)[0]}`} aria-hidden="true" />
+          <i className="fa-solid fa-arrow-up-right-from-square text-[10px] text-lofi-muted" aria-hidden="true" />
+        </a>
+      ))}
+    </nav>
   )
 }
 
