@@ -237,6 +237,8 @@ function Overview({ st, onLogs }) {
         <Tile icon="fa-clock-rotate-left" label="Uptime" value={dur(h.uptime)} />
       </section>
 
+      {st.disks?.length > 0 && <Disks disks={st.disks} />}
+
       <section aria-labelledby="hub-services" className="glass-panel rounded-3xl p-5 flex flex-col gap-3">
         <h2 id="hub-services" className="text-white font-medium flex items-center gap-2">
           <i className="fa-solid fa-server text-lofi-primary" aria-hidden="true" /> Services
@@ -288,6 +290,80 @@ function Overview({ st, onLogs }) {
         )}
       </section>
     </>
+  )
+}
+
+const DISK_KIND = { hdd: ['fa-compact-disc', 'HDD'], ssd: ['fa-hard-drive', 'SSD'], nvme: ['fa-memory', 'NVMe'] }
+const speed = (b) => (b == null ? '--' : b >= 2 ** 20 ? `${(b / 2 ** 20).toFixed(1)} MB/s` : b >= 1024 ? `${Math.round(b / 1024)} KB/s` : `${b} B/s`)
+const size = (b) => (b >= 10 ** 12 ? `${(b / 10 ** 12).toFixed(1)} TB` : `${Math.round(b / 10 ** 9)} GB`) // as printed on the drive
+
+// each physical drive (lib/disks.js): what it is, live read / write and busy %, and every mounted partition's space
+function Disks({ disks }) {
+  return (
+    <section aria-labelledby="hub-disks" className="glass-panel rounded-3xl p-5 flex flex-col gap-3">
+      <h2 id="hub-disks" className="text-white font-medium flex items-center gap-2">
+        <i className="fa-solid fa-hard-drive text-lofi-primary" aria-hidden="true" /> Disks
+      </h2>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {disks.map((d) => {
+          const [icon, kind] = DISK_KIND[d.kind] ?? DISK_KIND.ssd
+          return (
+            <li key={d.name} className="rounded-2xl bg-lofi-base/40 border border-white/5 p-4 flex flex-col gap-3 min-w-0">
+              <div className="flex items-start gap-3">
+                <span className={`w-9 h-9 shrink-0 grid place-items-center rounded-xl ${d.kind === 'hdd' ? 'bg-amber-300/10 text-amber-200' : 'bg-lofi-primary/10 text-lofi-primary'}`}>
+                  <i className={`fa-solid ${icon}`} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 grow">
+                  <span className="text-white block truncate" title={d.model ?? d.name}>
+                    {d.model || d.name}
+                  </span>
+                  <span className="text-[11px] text-lofi-muted font-mono block truncate">
+                    {kind} · {d.size ? size(d.size) : '--'} · /dev/{d.name}
+                    {d.tran ? ` · ${d.tran.toUpperCase()}` : ''}
+                    {d.temp != null ? ` · ${d.temp}°C` : ''}
+                  </span>
+                </span>
+                {d.io && (
+                  <span className="shrink-0 text-right text-[11px] font-mono text-lofi-muted leading-relaxed" title="Right now">
+                    <span className="block">
+                      <i className="fa-solid fa-arrow-down mr-1 text-emerald-300" aria-hidden="true" />
+                      {speed(d.io.readBps)}
+                    </span>
+                    <span className="block">
+                      <i className="fa-solid fa-arrow-up mr-1 text-sky-300" aria-hidden="true" />
+                      {speed(d.io.writeBps)}
+                    </span>
+                    <span className={`block ${d.io.busy >= 80 ? 'text-amber-200' : ''}`}>{d.io.busy}% busy</span>
+                  </span>
+                )}
+              </div>
+              {d.parts.length === 0 ? (
+                <p className="text-xs text-lofi-muted font-mono">Not mounted</p>
+              ) : (
+                d.parts.map((p) => {
+                  const used = pct(p.used, p.total)
+                  return (
+                    <div key={p.name + p.mount} className="flex flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between gap-3 text-xs font-mono">
+                        <span className="text-lofi-text truncate" title={`${p.name} · ${p.fstype ?? ''}`}>
+                          {p.mount} <span className="text-lofi-muted">{p.fstype}</span>
+                        </span>
+                        <span className="text-lofi-muted shrink-0 tabular-nums">
+                          {gb(p.free)} free of {gb(p.total)}
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden" role="meter" aria-label={`${p.mount} used`} aria-valuenow={used ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                        <div className={`h-full rounded-full ${used >= 90 ? 'bg-red-400' : used >= 75 ? 'bg-amber-300' : 'bg-lofi-primary'}`} style={{ width: `${used ?? 0}%` }} />
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
