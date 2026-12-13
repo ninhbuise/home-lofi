@@ -16,6 +16,19 @@ export default {
   poweredByHeader: false,
   // dev only: lets LAN devices hit `next dev`
   allowedDevOrigins: ['10.*.*.*', '172.*.*.*', '192.168.*.*', '*.local'],
+  // the games (~/projects/games, a Go server on loopback): this site's /games is theirs, pages, API and live stream
+  // alike, so friends reach them on the same address with nothing else opened to the outside (GAMES_URL to move it)
+  async rewrites() {
+    const games = (process.env.GAMES_URL || 'http://127.0.0.1:8300').replace(/\/$/, '')
+    // the music library (~/projects/music, Go on loopback): same idea; it checks home-lofi's Cloudflare Access login itself
+    const music = (process.env.MUSIC_URL || 'http://127.0.0.1:8310').replace(/\/$/, '')
+    return [
+      { source: '/music', destination: `${music}/music` },
+      { source: '/music/:path*', destination: `${music}/music/:path*` },
+      { source: '/games', destination: `${games}/games` },
+      { source: '/games/:path*', destination: `${games}/games/:path*` },
+    ]
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

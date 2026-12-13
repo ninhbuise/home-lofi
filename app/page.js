@@ -7,6 +7,7 @@ import { phaseOf, sceneFor } from '../lib/pixel-scene'
 import { DAY_SCENES, DEFAULT_LOC, DEFAULT_SCENE, SCENES, SCENES_URL, SERVICES, signInUrl } from '../lib/data'
 import { STATIONS, stationById } from '../lib/stations'
 import { privateAnswer, retryIn } from '../lib/private-poll'
+import { SpeakerPanel } from './speaker'
 import { RadioPanel, StationList, coverOf, useMounted, useRadio, useRadioInfo } from './radio'
 import { PlayerMini, PlayerPanel, usePlayer } from './player'
 import { SP_LOCK_REST, autoTab, musicSource, spOn, startedTab } from '../lib/player'
@@ -372,7 +373,7 @@ export default function Home() {
   // Player tab shows the Radio; not saved, so the owner's pick on this browser stays)
   const tvOn = owner && !player.off && !player.revoked
   const tvPlaying = tvOn && Boolean(player.state?.song) && player.state.status === 'playing'
-  const musicTab = !owner && audioTab === 'player' ? 'radio' : audioTab
+  const musicTab = !owner && OWNER_TABS.includes(audioTab) ? 'radio' : audioTab
   const source = musicSource(musicTab, tune, spotify, { listening: player.listening, song: tvOn ? player.state?.song : null, playing: tvPlaying, owner })
   // the owner's music card opens on what plays: the home station, then Spotify, else the tab picked last (lib autoTab).
   // Once per page load, when both have answered; not saved, so the last pick by hand stays the default
@@ -1348,7 +1349,9 @@ const AUDIO_TABS = [
   ['radio', 'Radio', 'fa-solid fa-radio'],
   ['spotify', 'Spotify', 'fa-brands fa-spotify'],
   ['player', 'Player', 'fa-solid fa-music'],
+  ['speaker', 'Speaker', 'fa-solid fa-volume-high'], // the home speaker (owner only: app/speaker.js)
 ]
+const OWNER_TABS = ['player', 'speaker']
 function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, station, stationKnown, info, onStation, invite, player, openQueue }) {
   const host = useRef(null)
   const [list, setList] = useState(false) // the station list popup
@@ -1366,7 +1369,7 @@ function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, statio
     <div className="glass-panel rounded-3xl p-6 relative overflow-hidden flex flex-col h-[320px]">
       {/* Radio | Spotify | Player: the picked tab is filled (Spotify in its green); a dot marks a source that's playing */}
       <div role="tablist" aria-label="Audio" className="shrink-0 flex items-center gap-1.5 mb-3 z-20">
-        {AUDIO_TABS.filter(([id]) => owner || id !== 'player').map(([id, label, icon]) => {
+        {AUDIO_TABS.filter(([id]) => owner || !OWNER_TABS.includes(id)).map(([id, label, icon]) => {
           const on = tab === id
           const fill = id === 'spotify' ? 'bg-[#1db954] text-lofi-base font-bold' : 'bg-lofi-primary text-lofi-base font-bold'
           return (
@@ -1398,6 +1401,7 @@ function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, statio
         {tab === 'radio' && list && <StationList r={r} current={station.id} info={info} playing={r.status === 'playing'} onClose={() => setList(false)} />}
         {tab === 'spotify' && <SpotifyPanel sp={spotify} owner={owner} wasOwner={wasOwner} ctl={spCtl} />}
         {tab === 'player' && <PlayerPanel p={player} owner={owner} vol={r} openQueue={openQueue} />}
+        {tab === 'speaker' && owner && <SpeakerPanel />}
       </div>
 
       {/* (above the tab's own blurred cover, z-20 like the tabs; under an open Up next / station popup, z-30) */}
@@ -2412,7 +2416,7 @@ function enter(el) {
 }
 // the auth portal, coming back to this page after login
 const signIn = () => signInUrl(location.href)
-const TAB_ICON = { All: 'fa-border-all', Sites: 'fa-globe', Apps: 'fa-cubes', Developer: 'fa-code', Contact: 'fa-address-card', Entertainment: 'fa-gamepad', Internal: 'fa-lock' }
+const TAB_ICON = { All: 'fa-border-all', Sites: 'fa-globe', Apps: 'fa-cubes', Developer: 'fa-code', Contact: 'fa-address-card', Entertainment: 'fa-gamepad', Games: 'fa-dice', Internal: 'fa-lock' }
 // Painted-stroke edges: straight on the left, torn on the right (two layers give the rough brush look)
 const BRUSH = 'polygon(0% 6%, 93% 0%, 100% 22%, 95% 44%, 99% 66%, 93% 100%, 1% 94%)'
 const BRUSH_2 = 'polygon(2% 0%, 97% 10%, 92% 34%, 100% 58%, 96% 88%, 88% 96%, 0% 100%)'
