@@ -8,6 +8,7 @@ import { DAY_SCENES, DEFAULT_LOC, DEFAULT_SCENE, SCENES, SCENES_URL, SERVICES, s
 import { STATIONS, stationById } from '../lib/stations'
 import { privateAnswer, retryIn } from '../lib/private-poll'
 import { SpeakerPanel } from './speaker'
+import { MusicPanel, libraryPause, useLibrary } from './library'
 import { RadioPanel, StationList, coverOf, useMounted, useRadio, useRadioInfo } from './radio'
 import { PlayerMini, PlayerPanel, usePlayer } from './player'
 import { SP_LOCK_REST, autoTab, musicSource, spOn, startedTab } from '../lib/player'
@@ -365,9 +366,9 @@ export default function Home() {
   const pickAudio = (t) => ((autoPicked.current = true), setAudioTab(t), save('audioTab', t))
   // the Player tab's station (app/player.js); only one source makes sound: Listen pauses the radio (inside the tap),
   // and the radio starting stops listening (Spotify plays elsewhere, so neither touches it)
-  const player = usePlayer({ owner, onListen: () => music.current?.pause() })
+  const player = usePlayer({ owner, onListen: () => (music.current?.pause(), libraryPause()) })
   useEffect(() => {
-    if (tune.playing || tune.loading) player.stop()
+    if (tune.playing || tune.loading) (player.stop(), libraryPause())
   }, [tune.playing, tune.loading])
   // the home station (Player tab, ambient bar, lock screen) is the owner's own: visitors don't see it (a visitor's saved
   // Player tab shows the Radio; not saved, so the owner's pick on this browser stays)
@@ -1349,14 +1350,16 @@ const AUDIO_TABS = [
   ['radio', 'Radio', 'fa-solid fa-radio'],
   ['spotify', 'Spotify', 'fa-brands fa-spotify'],
   ['player', 'Player', 'fa-solid fa-music'],
+  ['music', 'Music', 'fa-solid fa-compact-disc'], // the lossless library, played in this browser (owner only: app/library.js)
   ['speaker', 'Speaker', 'fa-solid fa-volume-high'], // the home speaker (owner only: app/speaker.js)
 ]
-const OWNER_TABS = ['player', 'speaker']
+const OWNER_TABS = ['player', 'music', 'speaker']
 function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, station, stationKnown, info, onStation, invite, player, openQueue }) {
   const host = useRef(null)
   const [list, setList] = useState(false) // the station list popup
   const r = useRadio({ station, info, onStation, onTune, host })
-  const live = { radio: r.status === 'playing', spotify: Boolean(spotify?.enabled && spotify.track && spotify.playing), player: !player.off && !player.revoked && player.state?.status === 'playing' }
+  const lib = useLibrary()
+  const live = { music: lib.playing, radio: r.status === 'playing', spotify: Boolean(spotify?.enabled && spotify.track && spotify.playing), player: !player.off && !player.revoked && player.state?.status === 'playing' }
   // the ambient bar's / lock screen's play button calls this same toggle() straight from its click (iOS gesture rule);
   // pause(): Listen on the Player tab stops the radio
   useEffect(() => {
@@ -1401,6 +1404,7 @@ function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, statio
         {tab === 'radio' && list && <StationList r={r} current={station.id} info={info} playing={r.status === 'playing'} onClose={() => setList(false)} />}
         {tab === 'spotify' && <SpotifyPanel sp={spotify} owner={owner} wasOwner={wasOwner} ctl={spCtl} />}
         {tab === 'player' && <PlayerPanel p={player} owner={owner} vol={r} openQueue={openQueue} />}
+        {tab === 'music' && owner && <MusicPanel onStart={() => (r.pause(), player.stop())} />}
         {tab === 'speaker' && owner && <SpeakerPanel />}
       </div>
 
