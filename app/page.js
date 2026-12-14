@@ -7,6 +7,7 @@ import { phaseOf, sceneFor } from '../lib/pixel-scene'
 import { DAY_SCENES, DEFAULT_LOC, DEFAULT_SCENE, SCENES, SCENES_URL, SERVICES, signInUrl } from '../lib/data'
 import { STATIONS, stationById } from '../lib/stations'
 import { privateAnswer, retryIn } from '../lib/private-poll'
+import { MusicPanel, libraryPause, useLibrary } from './library'
 import { RadioPanel, StationList, coverOf, useMounted, useRadio, useRadioInfo } from './radio'
 import { PlayerMini, PlayerPanel, usePlayer } from './player'
 import { SP_LOCK_REST, autoTab, musicSource, spOn, startedTab } from '../lib/player'
@@ -364,15 +365,19 @@ export default function Home() {
   const pickAudio = (t) => ((autoPicked.current = true), setAudioTab(t), save('audioTab', t))
   // the Player tab's station (app/player.js); only one source makes sound: Listen pauses the radio (inside the tap),
   // and the radio starting stops listening (Spotify plays elsewhere, so neither touches it)
-  const player = usePlayer({ owner, onListen: () => music.current?.pause() })
+  const player = usePlayer({ owner, onListen: () => (music.current?.pause(), libraryPause()) })
   useEffect(() => {
-    if (tune.playing || tune.loading) player.stop()
+    if (tune.playing || tune.loading) (player.stop(), libraryPause())
   }, [tune.playing, tune.loading])
   // the home station (Player tab, ambient bar, lock screen) is the owner's own: visitors don't see it (a visitor's saved
   // Player tab shows the Radio; not saved, so the owner's pick on this browser stays)
   const tvOn = owner && !player.off && !player.revoked
   const tvPlaying = tvOn && Boolean(player.state?.song) && player.state.status === 'playing'
-  const musicTab = !owner && audioTab === 'player' ? 'radio' : audioTab
+  // signed: the owner, or signed in through Cloudflare Access (/api/private answered): true / false, undefined while
+  // /api/private is still on its way. Everyone sees the Music tab; using it takes this login (its
+  // server, ~/projects/music, checks it itself), so a guest gets a Sign in panel, like the Hub's.
+  const signed = owner || priv ? true : priv === null ? false : undefined
+  const musicTab = !tabAllowed(audioTab, owner) ? 'radio' : audioTab === 'speaker' ? 'music' : audioTab // (the old Speaker tab is Music's Connect now)
   const source = musicSource(musicTab, tune, spotify, { listening: player.listening, song: tvOn ? player.state?.song : null, playing: tvPlaying, owner })
   // the owner's music card opens on what plays: the home station, then Spotify, else the tab picked last (lib autoTab).
   // Once per page load, when both have answered; not saved, so the last pick by hand stays the default
@@ -729,7 +734,7 @@ export default function Home() {
         <main className="grow grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_auto_1fr] 2xl:grid-rows-1 gap-6 lg:items-start">
           <div className="lg:col-span-4 lg:col-start-1 lg:row-start-1 lg:row-span-2 2xl:col-span-3 2xl:row-span-1 2xl:sticky 2xl:top-8 flex flex-col gap-6">
             <SteamCard d={steam} />
-            <Music ctl={music} onTune={setTune} spotify={spotify} spCtl={spCtl} owner={owner} wasOwner={wasOwner} tab={musicTab} pick={pickAudio} station={station} stationKnown={stationKnown} info={info} onStation={pickStation} invite={invite} player={player} openQueue={openQueue} />
+            <Music ctl={music} onTune={setTune} spotify={spotify} spCtl={spCtl} owner={owner} signed={signed} wasOwner={wasOwner} tab={musicTab} pick={pickAudio} station={station} stationKnown={stationKnown} info={info} onStation={pickStation} invite={invite} player={player} openQueue={openQueue} />
             {/* (the owner's Reminders, Pins and Reading: icons by the header's bell) */}
             <SoundsCard snd={snd} mix={set.sounds} onOpen={openSounds} />
           </div>
@@ -1348,12 +1353,37 @@ const AUDIO_TABS = [
   ['radio', 'Radio', 'fa-solid fa-radio'],
   ['spotify', 'Spotify', 'fa-brands fa-spotify'],
   ['player', 'Player', 'fa-solid fa-music'],
+  ['music', 'Music', 'fa-solid fa-compact-disc'], // the lossless library, here or on the home speaker (Connect: app/library.js)
 ]
-function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, station, stationKnown, info, onStation, invite, player, openQueue }) {
+const OWNER_TABS = ['player'] // the home station: the owner's routes only
+
+// a guest's Music / Speaker tab: what it does, and the Hub's Sign in (Cloudflare Access)
+function SignInPanel({ icon, what }) {
+  return (
+    <div className="grow flex flex-col items-center justify-center gap-3 text-center">
+      <span className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+        <i className={`fa-solid ${icon} text-xl text-lofi-muted`} aria-hidden="true" />
+      </span>
+      <p className="text-xs font-mono text-lofi-muted flex items-center gap-2">
+        <i className="fa-solid fa-lock text-lofi-primary" aria-hidden="true" />
+        {what}: sign in first
+      </p>
+      <a
+        href={signIn()}
+        className="text-xs font-mono text-lofi-primary bg-lofi-primary/10 hover:bg-lofi-primary/20 px-4 py-2 rounded-full border border-lofi-primary/20 transition-colors"
+      >
+        Sign in
+      </a>
+    </div>
+  )
+}
+const tabAllowed = (id, owner) => !OWNER_TABS.includes(id) || owner
+function Music({ ctl, onTune, spotify, spCtl, owner, signed, wasOwner, tab, pick, station, stationKnown, info, onStation, invite, player, openQueue }) {
   const host = useRef(null)
   const [list, setList] = useState(false) // the station list popup
   const r = useRadio({ station, info, onStation, onTune, host })
-  const live = { radio: r.status === 'playing', spotify: Boolean(spotify?.enabled && spotify.track && spotify.playing), player: !player.off && !player.revoked && player.state?.status === 'playing' }
+  const lib = useLibrary()
+  const live = { music: lib.playing, radio: r.status === 'playing', spotify: Boolean(spotify?.enabled && spotify.track && spotify.playing), player: !player.off && !player.revoked && player.state?.status === 'playing' }
   // the ambient bar's / lock screen's play button calls this same toggle() straight from its click (iOS gesture rule);
   // pause(): Listen on the Player tab stops the radio
   useEffect(() => {
@@ -1366,7 +1396,7 @@ function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, statio
     <div className="glass-panel rounded-3xl p-6 relative overflow-hidden flex flex-col h-[320px]">
       {/* Radio | Spotify | Player: the picked tab is filled (Spotify in its green); a dot marks a source that's playing */}
       <div role="tablist" aria-label="Audio" className="shrink-0 flex items-center gap-1.5 mb-3 z-20">
-        {AUDIO_TABS.filter(([id]) => owner || id !== 'player').map(([id, label, icon]) => {
+        {AUDIO_TABS.filter(([id]) => tabAllowed(id, owner)).map(([id, label, icon]) => {
           const on = tab === id
           const fill = id === 'spotify' ? 'bg-[#1db954] text-lofi-base font-bold' : 'bg-lofi-primary text-lofi-base font-bold'
           return (
@@ -1398,6 +1428,7 @@ function Music({ ctl, onTune, spotify, spCtl, owner, wasOwner, tab, pick, statio
         {tab === 'radio' && list && <StationList r={r} current={station.id} info={info} playing={r.status === 'playing'} onClose={() => setList(false)} />}
         {tab === 'spotify' && <SpotifyPanel sp={spotify} owner={owner} wasOwner={wasOwner} ctl={spCtl} />}
         {tab === 'player' && <PlayerPanel p={player} owner={owner} vol={r} openQueue={openQueue} />}
+        {tab === 'music' && (signed === false ? <SignInPanel icon="fa-compact-disc" what="Play the lossless library" /> : <MusicPanel onStart={() => (r.pause(), player.stop())} />)}
       </div>
 
       {/* (above the tab's own blurred cover, z-20 like the tabs; under an open Up next / station popup, z-30) */}

@@ -821,8 +821,10 @@ Set it up once:
 [{ "id": "dapan", "name": "Dapan", "unit": "dapan.service", "scope": "user", "icon": "fa-brands fa-discord" }]
 ```
 
-`scope` is `user` (`systemctl --user`, the default) or `system`. The Hub reads the file again whenever it changes, so a new
-tab needs no restart. Only units listed there can be shown. The status and logs come from `systemctl` and `journalctl` on
+`scope` is `user` (`systemctl --user`, the default) or `system`. An optional `url` (http or https only) puts the service in
+the **quick-link bar** under the Hub's header: one click opens its web page in a new tab, with its status dot beside the
+name. Use an address that works wherever you open the Hub (a Tailscale name or IP, not a LAN IP that DHCP can change).
+The Hub reads the file again whenever it changes, so a new tab or link needs no restart. Only units listed there can be shown. The status and logs come from `systemctl` and `journalctl` on
 the machine the app runs on, so this needs the app running on the host (the systemd service), not in Docker. System
 units' logs need the app's user in the `adm` or `systemd-journal` group.
 

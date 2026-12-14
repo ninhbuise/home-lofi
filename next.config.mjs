@@ -20,7 +20,11 @@ export default {
   // alike, so friends reach them on the same address with nothing else opened to the outside (GAMES_URL to move it)
   async rewrites() {
     const games = (process.env.GAMES_URL || 'http://127.0.0.1:8300').replace(/\/$/, '')
+    // the music library (~/projects/music, Go on loopback): same idea; it checks home-lofi's Cloudflare Access login itself
+    const music = (process.env.MUSIC_URL || 'http://127.0.0.1:8310').replace(/\/$/, '')
     return [
+      { source: '/music', destination: `${music}/music` },
+      { source: '/music/:path*', destination: `${music}/music/:path*` },
       { source: '/games', destination: `${games}/games` },
       { source: '/games/:path*', destination: `${games}/games/:path*` },
     ]
