@@ -530,7 +530,7 @@ async function post(path, body) {
   return r.json()
 }
 
-const size = (b) => (b >= 1 << 30 ? `${(b / (1 << 30)).toFixed(1)} GB` : `${Math.round(b / (1 << 20))} MB`)
+const size = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
 const eta = (s) => (s <= 0 || s >= 8640000 ? '' : s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m` : `${Math.floor(s / 60)}m ${s % 60}s`)
 const TOR_STATE = { downloading: 'Downloading', forcedDL: 'Downloading', metaDL: 'Getting info', stalledDL: 'Waiting for peers', queuedDL: 'Queued', pausedDL: 'Paused', stoppedDL: 'Paused', checkingDL: 'Checking', importing: 'Adding to library', imported: 'In your library', failed: 'Failed', error: 'Error', missingFiles: 'Files missing' }
 
