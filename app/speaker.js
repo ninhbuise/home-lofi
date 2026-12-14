@@ -1,14 +1,15 @@
 'use client'
 // The home speaker (the Marshall on the server's 3.5 mm jack), driven through the music server (~/projects/music,
-// this site's /music via next.config.mjs rewrites). Owner only: the music server itself checks the Cloudflare Access
+// this site's /music via next.config.mjs rewrites). Shown inside the Music tab when Connect (app/library.js) picks it. Owner only: the music server itself checks the Cloudflare Access
 // login (the CF_Authorization cookie this browser sends), so a guest's requests get 401 whatever this page shows.
 // Search finds library songs first, then Spotify's (those play from YouTube through yt-dlp on the server).
 import { useEffect, useRef, useState } from 'react'
+import { signInUrl } from '../lib/data'
 
 const API = '/music/api/'
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-async function call(path, body) {
+export async function call(path, body) {
   const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Music': '1' }, body: JSON.stringify(body) } : { cache: 'no-store' })
   if (r.status === 401) throw Object.assign(new Error('Sign in to control the speaker'), { auth: true })
   const data = await r.json().catch(() => null)
@@ -19,7 +20,8 @@ async function call(path, body) {
 const coverOf = (t) => (t?.art ? t.art : t && !t.source ? `${API}cover/${encodeURIComponent(t.id)}` : null)
 const streamOf = (f) => ({ id: f.id, title: f.title, artist: f.artist, album: f.album, duration: f.duration, source: f.source, art: f.art })
 
-export function SpeakerPanel() {
+// corner: the Connect button (top right), so the device can be changed from every state
+export function SpeakerPanel({ corner }) {
   const [st, setSt] = useState(undefined) // the speaker's state; null = unreachable
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(null)
@@ -56,14 +58,15 @@ export function SpeakerPanel() {
     }
   }
 
-  if (st === undefined) return <p className="text-xs font-mono text-lofi-muted text-center py-10">Reaching the speaker…</p>
+  if (st === undefined) return <div className="relative grow">{corner}<p className="text-xs font-mono text-lofi-muted text-center py-10">Reaching the speaker…</p></div>
   if (st === null) {
     return (
-      <div className="grow flex flex-col items-center justify-center gap-2 text-center">
+      <div className="relative grow flex flex-col items-center justify-center gap-2 text-center">
+        {corner}
         <i className="fa-solid fa-volume-xmark text-2xl text-lofi-muted" aria-hidden="true" />
         <p className="text-xs text-lofi-muted">{err?.message || 'The music server is not answering'}</p>
         {err?.auth && (
-          <a href="/music" className="text-[11px] font-mono text-lofi-primary hover:underline">
+          <a href={signInUrl(location.href)} className="text-[11px] font-mono text-lofi-primary hover:underline">
             <i className="fa-solid fa-lock text-[10px] mr-1.5" aria-hidden="true" />
             Sign in
           </a>
@@ -79,7 +82,8 @@ export function SpeakerPanel() {
   return (
     <>
       {art && <div className="absolute inset-0 -z-10 bg-cover bg-center scale-125 blur-2xl opacity-30" style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />}
-      <div className="flex items-center gap-4 mb-2">
+      <div className="relative flex items-center gap-4 mb-2 pr-8">
+        {corner}
         <span className="relative shrink-0 w-16 h-16 rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-lofi-surface flex items-center justify-center">
           {art ? <img src={art} alt="" width={64} height={64} className={`w-full h-full object-cover ${playing ? '' : 'grayscale-[50%] opacity-75'}`} /> : <i className="fa-solid fa-compact-disc text-xl text-lofi-muted" aria-hidden="true" />}
         </span>
