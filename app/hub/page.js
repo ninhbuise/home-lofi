@@ -204,7 +204,15 @@ function TabButton({ on, onClick, icon, label, dot }) {
   )
 }
 
-function Tile({ icon, label, value, sub, p }) {
+// battery: icon by charge, the line under the %: state · time left/to full · watts · health
+const batIcon = (p) => (p == null ? 'fa-battery-empty' : p >= 90 ? 'fa-battery-full' : p >= 60 ? 'fa-battery-three-quarters' : p >= 35 ? 'fa-battery-half' : p >= 10 ? 'fa-battery-quarter' : 'fa-battery-empty')
+function batterySub(b) {
+  const state = b.status === 'Not charging' ? (b.ac ? 'plugged in, holding' : 'not charging') : b.status === 'Unknown' && b.ac ? 'plugged in' : b.status.toLowerCase()
+  const t = b.minutes == null ? null : `${dur(b.minutes * 60)} ${b.status === 'Charging' ? 'to full' : 'left'}`
+  return [state, t, b.watts ? `${b.watts} W` : null, b.health != null ? `health ${b.health}%` : null].filter(Boolean).join(' · ')
+}
+
+function Tile({ icon, label, value, sub, p, bar }) {
   return (
     <div className="glass-panel rounded-2xl p-4 flex flex-col gap-2 min-w-0">
       <p className="text-xs text-lofi-muted font-mono flex items-center gap-2">
@@ -214,7 +222,7 @@ function Tile({ icon, label, value, sub, p }) {
       {sub && <p className="text-xs text-lofi-muted font-mono truncate">{sub}</p>}
       {p != null && (
         <div className="h-1.5 rounded-full bg-white/10 overflow-hidden" role="presentation">
-          <div className={`h-full rounded-full ${p >= 90 ? 'bg-red-400' : p >= 75 ? 'bg-amber-300' : 'bg-lofi-primary'}`} style={{ width: `${p}%` }} />
+          <div className={`h-full rounded-full ${bar ?? (p >= 90 ? 'bg-red-400' : p >= 75 ? 'bg-amber-300' : 'bg-lofi-primary')}`} style={{ width: `${p}%` }} />
         </div>
       )}
     </div>
@@ -222,7 +230,7 @@ function Tile({ icon, label, value, sub, p }) {
 }
 
 function Overview({ st, onLogs }) {
-  const { host: h, gpu } = st
+  const { host: h, gpu, battery: bat } = st
   const mem = pct(h.mem?.used, h.mem?.total)
   const disk = pct(h.disk?.used, h.disk?.total)
   return (
@@ -234,6 +242,16 @@ function Overview({ st, onLogs }) {
         <Tile icon="fa-temperature-half" label="CPU temp" value={h.temp == null ? '--' : `${h.temp}°C`} sub={h.power ? `${Math.round(h.power.watts)} W` : null} />
         {gpu && <Tile icon="fa-display" label="GPU" value={gpu.util == null ? '--' : `${gpu.util}%`} sub={gpu.name} p={gpu.util} />}
         {gpu && <Tile icon="fa-layer-group" label="VRAM" value={`${pct(gpu.mem.used, gpu.mem.total) ?? '--'}%`} sub={`${gb(gpu.mem.used)} of ${gb(gpu.mem.total)}${gpu.temp != null ? ` · ${gpu.temp}°C` : ''}`} p={pct(gpu.mem.used, gpu.mem.total)} />}
+        {bat && (
+          <Tile
+            icon={bat.status === 'Charging' ? 'fa-bolt' : batIcon(bat.percent)}
+            label="Battery"
+            value={bat.percent == null ? '--' : `${bat.percent}%`}
+            sub={batterySub(bat)}
+            p={bat.percent}
+            bar={bat.percent <= 15 ? 'bg-red-400' : bat.percent <= 30 ? 'bg-amber-300' : 'bg-emerald-400'}
+          />
+        )}
         <Tile icon="fa-clock-rotate-left" label="Uptime" value={dur(h.uptime)} />
       </section>
 
