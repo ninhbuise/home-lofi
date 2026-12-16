@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { safeBack } from '../../lib/data'
 import AdGuard from './adguard'
+import Speaker from './speaker'
 
 const STATUS_MS = 5000
 const LOGS_MS = 2000
@@ -94,18 +95,20 @@ export default function Hub() {
   if (st === null) return <Locked />
 
   const adguard = st.adguard && tab === 'adguard'
-  const svc = adguard ? null : st.services.find((s) => s.id === tab)
+  const speaker = tab === 'bluetooth'
+  const svc = adguard || speaker ? null : st.services.find((s) => s.id === tab)
   return (
     <Shell user={st.user} name={st.name}>
       <QuickLinks services={st.services} />
       <nav className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Hub sections">
-        <TabButton on={!svc && !adguard} onClick={() => go('overview')} icon="fa-solid fa-gauge-high" label="Overview" />
+        <TabButton on={!svc && !adguard && !speaker} onClick={() => go('overview')} icon="fa-solid fa-gauge-high" label="Overview" />
         {st.adguard && <TabButton on={adguard} onClick={() => go('adguard')} icon="fa-solid fa-shield-halved" label="AdGuard" />}
+        <TabButton on={speaker} onClick={() => go('bluetooth')} icon="fa-solid fa-volume-high" label="Speaker" />
         {st.services.map((s) => (
           <TabButton key={s.id} on={svc?.id === s.id} onClick={() => go(s.id)} icon={s.icon} label={s.name} dot={stateOf(s.state)[0]} />
         ))}
       </nav>
-      {adguard ? <AdGuard /> : svc ? <Logs key={svc.id} svc={svc} /> : <Overview st={st} onLogs={go} />}
+      {adguard ? <AdGuard /> : speaker ? <Speaker /> : svc ? <Logs key={svc.id} svc={svc} /> : <Overview st={st} onLogs={go} />}
     </Shell>
   )
 }
