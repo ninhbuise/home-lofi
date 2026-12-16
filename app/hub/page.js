@@ -255,6 +255,8 @@ function Overview({ st, onLogs }) {
         <Tile icon="fa-clock-rotate-left" label="Uptime" value={dur(h.uptime)} />
       </section>
 
+      <Thermal />
+
       {st.disks?.length > 0 && <Disks disks={st.disks} />}
 
       <section aria-labelledby="hub-services" className="glass-panel rounded-3xl p-5 flex flex-col gap-3">
@@ -316,6 +318,145 @@ const speed = (b) => (b == null ? '--' : b >= 2 ** 20 ? `${(b / 2 ** 20).toFixed
 const size = (b) => (b >= 10 ** 12 ? `${(b / 10 ** 12).toFixed(1)} TB` : `${Math.round(b / 10 ** 9)} GB`) // as printed on the drive
 
 // each physical drive (lib/disks.js): what it is, live read / write and busy %, and every mounted partition's space
+// Temperature, last 24 h (lib/thermal.js via /api/hub/thermal, every minute): CPU and GPU lines on one °C axis, each
+// limit dashed in its line's color, a crosshair + tooltip on hover / touch, and the numbers as a table for screen readers.
+const SERIES = [
+  { key: 'cpu', name: 'CPU', color: '#338ced' },
+  { key: 'gpu', name: 'GPU', color: '#e76624' },
+]
+const THERMAL_MS = 60_000
+const hhmm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+
+function Thermal() {
+  const [d, setD] = useState(null)
+  usePoll(() => fetch('/api/hub/thermal', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => j && setD(j)).catch(() => {}), THERMAL_MS)
+  const box = useRef(null)
+  const [w, setW] = useState(600)
+  const [hover, setHover] = useState(null) // index into points
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setW(Math.max(240, Math.round(e.contentRect.width))))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [d != null])
+  if (!d) return null
+  const pts = d.points
+  const H = 180, padL = 30, padR = 8, padT = 8, padB = 22
+  const end = pts.length ? pts[pts.length - 1].t : Date.now()
+  const start = end - 24 * 3600_000
+  const vals = pts.flatMap((p) => [p.cpu, p.gpu]).filter((v) => v != null)
+  const lo = Math.min(40, Math.floor((Math.min(...vals, 100) - 5) / 10) * 10), hi = 100
+  const x = (t) => padL + ((t - start) / (end - start)) * (w - padL - padR)
+  const y = (v) => padT + ((hi - v) / (hi - lo)) * (H - padT - padB)
+  // a path per series, broken at missing readings and at gaps longer than 2 buckets (server was off)
+  const path = (k) => {
+    let out = '', prev = null
+    for (const p of pts) {
+      if (p[k] == null) { prev = null; continue }
+      out += `${prev && p.t - prev.t <= 2 * d.bucket ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p[k]).toFixed(1)}`
+      prev = p
+    }
+    return out
+  }
+  const stat = (k) => {
+    const v = pts.map((p) => p[k]).filter((n) => n != null)
+    if (!v.length) return null
+    const over = pts.filter((p) => p[k] != null && p[k] >= d.limits[k]).length
+    return { now: v[v.length - 1], max: Math.max(...v), avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length), over: Math.round((over * d.bucket) / 60_000) }
+  }
+  const stats = Object.fromEntries(SERIES.map((s) => [s.key, stat(s.key)]))
+  const ticks = []
+  for (let v = Math.ceil(lo / 20) * 20; v <= hi; v += 20) ticks.push(v)
+  const xTicks = []
+  for (let t = Math.ceil(start / (6 * 3600_000)) * 6 * 3600_000; t <= end; t += 6 * 3600_000) xTicks.push(t)
+  const onMove = (e) => {
+    if (!pts.length) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const t = start + ((e.clientX - r.left - padL) / (w - padL - padR)) * (end - start)
+    let best = 0
+    for (let i = 1; i < pts.length; i++) if (Math.abs(pts[i].t - t) < Math.abs(pts[best].t - t)) best = i
+    setHover(best)
+  }
+  const hp = hover != null ? pts[hover] : null
+  return (
+    <section aria-labelledby="hub-thermal" className="glass-panel rounded-3xl p-5 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h2 id="hub-thermal" className="text-white font-medium flex items-center gap-2 mr-auto">
+          <i className="fa-solid fa-temperature-half text-lofi-primary" aria-hidden="true" /> Temperature · 24 h
+          {d.hot && (
+            <span className="text-xs font-mono text-red-300 flex items-center gap-1">
+              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> running hot since {hhmm(d.since)}
+            </span>
+          )}
+        </h2>
+        {SERIES.map((s) => {
+          const st = stats[s.key]
+          return (
+            <span key={s.key} className="text-xs font-mono text-lofi-muted flex items-center gap-2">
+              <span className="w-3 h-0.5 rounded-full" style={{ background: s.color }} aria-hidden="true" />
+              <span className="text-lofi-text">{s.name}</span>
+              {st ? `${st.now}°C · max ${st.max} · avg ${st.avg} · ${dur(st.over * 60)} ≥ ${d.limits[s.key]}°` : '--'}
+            </span>
+          )
+        })}
+      </div>
+      <div ref={box} className="relative w-full">
+        {pts.length < 2 ? (
+          <p className="text-sm text-lofi-muted py-8 text-center">Collecting readings (one every 30 s)…</p>
+        ) : (
+          <svg width={w} height={H} className="block touch-none select-none" onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)} aria-hidden="true">
+            {ticks.map((v) => (
+              <g key={v}>
+                <line x1={padL} x2={w - padR} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,0.07)" />
+                <text x={padL - 6} y={y(v) + 3} textAnchor="end" className="fill-lofi-muted" fontSize="10" fontFamily="monospace">{v}°</text>
+              </g>
+            ))}
+            {xTicks.map((t) => (
+              <text key={t} x={x(t)} y={H - 6} textAnchor="middle" className="fill-lofi-muted" fontSize="10" fontFamily="monospace">{hhmm(t)}</text>
+            ))}
+            {SERIES.map((s) => (
+              <line key={s.key} x1={padL} x2={w - padR} y1={y(d.limits[s.key])} y2={y(d.limits[s.key])} stroke={s.color} strokeOpacity="0.55" strokeDasharray="4 4" />
+            ))}
+            {SERIES.map((s) => (
+              <path key={s.key} d={path(s.key)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            ))}
+            {hp && (
+              <g>
+                <line x1={x(hp.t)} x2={x(hp.t)} y1={padT} y2={H - padB} stroke="rgba(255,255,255,0.35)" />
+                {SERIES.map((s) => hp[s.key] != null && <circle key={s.key} cx={x(hp.t)} cy={y(hp[s.key])} r="4" fill={s.color} stroke="#2a2a4a" strokeWidth="2" />)}
+              </g>
+            )}
+          </svg>
+        )}
+        {hp && (
+          <div
+            className="absolute top-1 pointer-events-none glass-panel rounded-xl px-3 py-2 text-xs font-mono text-lofi-text whitespace-nowrap"
+            style={x(hp.t) > w / 2 ? { right: w - x(hp.t) + 10 } : { left: x(hp.t) + 10 }}
+          >
+            <p className="text-lofi-muted">{hhmm(hp.t)}</p>
+            {SERIES.map((s) => (
+              <p key={s.key} className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full" style={{ background: s.color }} aria-hidden="true" />
+                {s.name} {hp[s.key] ?? '--'}°C
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+      <table className="sr-only">
+        <caption>Temperature over the last 24 hours</caption>
+        <thead><tr><th>Sensor</th><th>Now</th><th>Max</th><th>Average</th><th>Minutes at or over limit</th><th>Limit</th></tr></thead>
+        <tbody>
+          {SERIES.map((s) => (
+            <tr key={s.key}><td>{s.name}</td><td>{stats[s.key]?.now ?? '--'}</td><td>{stats[s.key]?.max ?? '--'}</td><td>{stats[s.key]?.avg ?? '--'}</td><td>{stats[s.key]?.over ?? '--'}</td><td>{d.limits[s.key]}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
 function Disks({ disks }) {
   return (
     <section aria-labelledby="hub-disks" className="glass-panel rounded-3xl p-5 flex flex-col gap-3">

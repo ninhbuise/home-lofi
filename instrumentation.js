@@ -14,4 +14,7 @@ export async function register() {
   // and the timed reminders' due notices, every 30 s (lib/timed-ticker.js; off without REMIND_URL)
   const { startTimed } = await import('./lib/timed-ticker.js')
   startTimed()
+  // and the Hub's temperature history + over-heat warning, every 30 s (lib/thermal.js)
+  const { startThermal } = await import('./lib/thermal.js')
+  startThermal()
 }
