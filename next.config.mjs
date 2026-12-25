@@ -22,7 +22,10 @@ export default {
     const games = (process.env.GAMES_URL || 'http://127.0.0.1:8300').replace(/\/$/, '')
     // the music library (~/projects/music, Go on loopback): same idea; it checks home-lofi's Cloudflare Access login itself
     const music = (process.env.MUSIC_URL || 'http://127.0.0.1:8310').replace(/\/$/, '')
+    // 3D builds (~/apps/3d-builds, Caddy on loopback): static pages made with Grimoire, one per name
+    const builds = (process.env.BUILDS_URL || 'http://127.0.0.1:8330').replace(/\/$/, '')
     return [
+      { source: '/3d/:path*', destination: `${builds}/3d/:path*` },
       { source: '/music', destination: `${music}/music` },
       { source: '/music/:path*', destination: `${music}/music/:path*` },
       { source: '/games', destination: `${games}/games` },
