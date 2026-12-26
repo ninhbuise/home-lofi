@@ -940,7 +940,7 @@ and the sun by themselves:
 
 | id | what's in it |
 | --- | --- |
-| `lam-vien-square` | Đà Lạt: the yellow dã quỳ dome of Lâm Viên Square, the pine hill and villas |
+| `lam-vien-square` | Đà Lạt: Lâm Viên Square across Xuân Hương lake, the yellow dã quỳ dome and the artichoke bud (its lights change colour at night) mirrored in the water, swan boats, the pine hill; the tree and the bush on our shore flower with the months |
 | `ho-chi-minh-city` | the Sài Gòn riverfront: Bitexco and Landmark 81, motorbikes, dinner cruises, water hyacinth |
 | `ha-noi` | Hoàn Kiếm Lake: the Turtle Tower, the red Thê Húc bridge, Ngọc Sơn temple, a willow |
 | `ha-long` | Hạ Long Bay: karsts in the mist, the Fighting Cock rocks, junks with batwing sails |
