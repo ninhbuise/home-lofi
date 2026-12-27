@@ -2426,6 +2426,7 @@ function Hub({ status, priv, privFailed, owner }) {
 }
 
 const TABS = ['All', ...SERVICES.map((g) => g.section), 'Internal']
+const FIRST_TAB = 'All' // before a visitor picks one: everything, the 3D places too (lib/skeleton.js shapeCss falls back to the same)
 // each app keeps its accent (its place in the full list, internal apps after the public ones), whichever tab shows it
 const SVC_COUNT = SERVICES.reduce((a, g) => a + g.items.length, 0)
 const SVC_INDEX = new Map(SERVICES.flatMap((g) => g.items).map((s, i) => [s.name + s.href, i]))
@@ -2450,7 +2451,7 @@ const BRUSH_2 = 'polygon(2% 0%, 97% 10%, 92% 34%, 100% 58%, 96% 88%, 88% 96%, 0%
 
 // Hosted Applications with a group picker. Internal = /api/private services: shown when unlocked, sign-in prompt when locked.
 function Services({ priv, privFailed }) {
-  const [tab, setTab] = useState('Sites')
+  const [tab, setTab] = useState(FIRST_TAB)
   // until the page runs, the picked tab isn't known (it's in localStorage): every group is drawn, and the pre-paint
   // stylesheet (lib/skeleton.js) shows only the picked one's, so the first paint already has its height
   const [booted, setBooted] = useState(false)
@@ -2465,8 +2466,9 @@ function Services({ priv, privFailed }) {
   }, [])
   const run = useRef(0) // bumps on every click so a stale sequence stops when a newer one starts
   useEffect(() => {
-    const t = load('tab', 'Sites')
+    const t = load('tab', FIRST_TAB)
     if (TABS.includes(t)) setTab(t)
+    else save('tab', FIRST_TAB) // picked long ago, that group is gone: next time the first paint knows
     setBooted(true)
   }, [])
 
