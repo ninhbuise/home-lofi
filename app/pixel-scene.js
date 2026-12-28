@@ -9,7 +9,7 @@
 // while the tab shows (requestAnimationFrame stops in a hidden tab); reduced motion: one still.
 import { useEffect, useRef } from 'react'
 import { H, W } from '../lib/pixel-scene'
-import { createScene } from '../lib/pixel-draw'
+import { createScene, sceneAnchor } from '../lib/pixel-draw'
 
 const FPS = 15
 
@@ -45,7 +45,7 @@ export default function PixelScene({ scene, phase = 'night', mode = 'clear', cod
       height={H}
       aria-hidden="true"
       className={className}
-      style={{ imageRendering: 'pixelated', objectFit: 'cover' }}
+      style={{ imageRendering: 'pixelated', objectFit: 'cover', objectPosition: `50% ${sceneAnchor(scene) * 100}%` }}
     />
   )
 }
